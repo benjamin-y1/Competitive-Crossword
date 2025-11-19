@@ -6,7 +6,7 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 1000
+width = 2000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
@@ -45,9 +45,8 @@ def main():
                 for i in range(len(my_board.cells)):
                     for j in range(len(my_board.cells[i])):
                         if my_board.cells[i][j].colour == (253, 217, 3):
-                            my_board.cells[i][j].value = letter
+                            my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
                             my_board.draw(win, cell_font, cell_corner_font)
-                            my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font)
                             break
                     else:
                         continue

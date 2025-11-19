@@ -34,15 +34,17 @@ for clue in numbering.down:
 print(grid_access)
 
 def temp_check(board):
-    for i in range(len(board.cells)):
-        for j in range(len(board.cells[i])):
-            if answer_access[i][j] == board.cells[i][j].value:
-                print(answer_access[i][j])
-                print("good job")
+    for fill in numbering.across:
+        answer = solution.get_string_for_clue(fill)
+
+        grid_answer = "".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len']))
+
+        if answer == grid_answer:
+            print(f"{answer} <---- wow right word")
 
 print(answer_access)
 
-server = "10.174.160.222"
+server = "10.174.28.104"
 port = 5555
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

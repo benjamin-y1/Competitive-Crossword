@@ -1,5 +1,6 @@
 import pygame
 
+
 class Cell:
     def __init__(self, value, colour, x, y, number):
         self.value = value
@@ -160,14 +161,62 @@ class Board:
 
         pygame.display.update()
 
-    def move_to_the_next(self, collum, row, win, font, corner_font):
-        self.cells[row][collum].highlight_line(win, font, corner_font)
-        print(collum, row)
+    def move_to_the_next(self, column, row, win, font, corner_font, letter):
+        print(letter)
+        if letter == "BACKSPACE":
+            if self.grid_access[row][column + 1] == "." and self.direction == "horizontal" and self.cells[row][column].value != "":
+                self.cells[row][column].value = ""
+            elif self.grid_access[row][column - 1] == "." and self.direction == "horizontal":
+                self.cells[row][column].value = ""
 
-        if self.direction == "horizontal":
-            if self.grid_access[row][collum + 1] == "-":
-                self.cells[row][collum + 1].highlight(win, font, corner_font)
+            elif self.grid_access[row + 1][column] == "." and self.direction == "vertical" and self.cells[row][column].value != "":
+                self.cells[row][column].value = ""
+            elif self.grid_access[row - 1][column] == "." and self.direction == "vertical":
+                self.cells[row][column].value = ""
+
+            elif self.direction == "horizontal":
+                self.cells[row][column - 1].value = ""
+
+                self.cells[row][column].highlight_line(win, font, corner_font)
+
+                self.cells[row][column - 1].highlight(win, font, corner_font)
+
+            elif self.direction == "vertical":
+                self.cells[row - 1][column].value = ""
+
+                self.cells[row][column].highlight_line(win, font, corner_font)
+
+                self.cells[row - 1][column].highlight(win, font, corner_font)
+
         else:
-            if self.grid_access[row + 1][collum] == "-":
-                self.cells[row + 1][collum].highlight(win, font, corner_font)
+            self.cells[row][column].value = letter
+
+            if self.grid_access[row][column + 1] == "-" and self.direction == "horizontal":
+                self.cells[row][column].highlight_line(win, font, corner_font)
+            elif self.grid_access[row + 1][column] == "-" and self.direction == "vertical":
+                self.cells[row][column].highlight_line(win, font, corner_font)
+
+
+
+            if self.direction == "horizontal":
+                if self.grid_access[row][column + 1] == "-":
+                    self.cells[row][column + 1].highlight(win, font, corner_font)
+
+                elif self.grid_access[row][column + 1] == ".":
+                    for i in range(len(self.cells[row])):
+                        if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
+                            self.cells[row][column].highlight_line(win, font, corner_font)
+                            self.cells[row][i].highlight(win, font, corner_font)
+                        break
+
+            else:
+                if self.grid_access[row + 1][column] == "-":
+                    self.cells[row + 1][column].highlight(win, font, corner_font)
+
+                elif self.grid_access[row + 1][column] == ".":
+                    for i in range(len(self.cells)):
+                        if self.cells[i][column].value == "" and self.grid_access[i][column] == "-":
+                            self.cells[row][column].highlight_line(win, font, corner_font)
+                            self.cells[i][column].highlight(win, font, corner_font)
+                        break
 
