@@ -22,7 +22,7 @@ class Cell:
         surface.fill(self.colour)
 
         text_surface = font.render(self.value, False, (0, 0, 0))
-        surface.blit(text_surface, (14, 25))
+        surface.blit(text_surface, (14, 23))
 
         if self.number:
             text_surface = corner_font.render(str(self.number), False, (0, 0, 0))
@@ -177,46 +177,89 @@ class Board:
             elif self.direction == "horizontal":
                 self.cells[row][column - 1].value = ""
 
-                self.cells[row][column].highlight_line(win, font, corner_font)
+                if column != 0:
+                    self.cells[row][column].highlight_line(win, font, corner_font)
 
-                self.cells[row][column - 1].highlight(win, font, corner_font)
+                    self.cells[row][column - 1].highlight(win, font, corner_font)
 
             elif self.direction == "vertical":
                 self.cells[row - 1][column].value = ""
+                if row != 0:
+                    self.cells[row][column].highlight_line(win, font, corner_font)
 
-                self.cells[row][column].highlight_line(win, font, corner_font)
-
-                self.cells[row - 1][column].highlight(win, font, corner_font)
+                    self.cells[row - 1][column].highlight(win, font, corner_font)
 
         else:
             self.cells[row][column].value = letter
 
-            if self.grid_access[row][column + 1] == "-" and self.direction == "horizontal":
-                self.cells[row][column].highlight_line(win, font, corner_font)
-            elif self.grid_access[row + 1][column] == "-" and self.direction == "vertical":
-                self.cells[row][column].highlight_line(win, font, corner_font)
+            # if self.grid_access[row][column + 1] == "-" and self.direction == "horizontal":
+            #     self.cells[row][column].highlight_line(win, font, corner_font)
+            # elif self.grid_access[row + 1][column] == "-" and self.direction == "vertical":
+            #     self.cells[row][column].highlight_line(win, font, corner_font)
 
 
 
             if self.direction == "horizontal":
-                if self.grid_access[row][column + 1] == "-":
-                    self.cells[row][column + 1].highlight(win, font, corner_font)
+                if column + 1 != self.width:
+                    if self.grid_access[row][column + 1] == "-":
+                        self.cells[row][column + 1].highlight(win, font, corner_font)
+                        self.cells[row][column].highlight_line(win, font, corner_font)
 
-                elif self.grid_access[row][column + 1] == ".":
-                    for i in range(len(self.cells[row])):
+                    elif self.grid_access[row][column + 1] == ".":
+                    # for i in range(len(self.cells[row])):
+                    #     if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
+                    #         self.cells[row][column].highlight_line(win, font, corner_font)
+                    #         self.cells[row][i].highlight(win, font, corner_font)
+                    #     break
+                        empty = (-1, -1)
+                        for i in range(0, column)[::-1]:
+                            if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
+                                empty = (row, i)
+                            if self.grid_access[row][i - 1] == "." or i == 0:
+                                break
+                        if empty != (-1, -1):
+                            self.cells[row][column].highlight_line(win, font, corner_font)
+                            self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+
+                else:
+                    empty = (-1, -1)
+                    for i in range(0, column)[::-1]:
                         if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
+                            empty = (row, i)
+                        if self.grid_access[row][i - 1] == "." or i == 0:
+                            break
+                    if empty != (-1, -1):
+                        self.cells[row][column].highlight_line(win, font, corner_font)
+                        self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+
+            elif self.direction == "vertical":
+                if row + 1 != self.height:
+                    if self.grid_access[row + 1][column] == "-":
+                        self.cells[row + 1][column].highlight(win, font, corner_font)
+                        self.cells[row][column].highlight_line(win, font, corner_font)
+
+                    elif self.grid_access[row + 1][column] == "." or row + 1 == self.height:
+                        # for i in range(len(self.cells)):
+                        #     if self.cells[i][column].value == "" and self.grid_access[i][column] == "-":
+                        #         self.cells[row][column].highlight_line(win, font, corner_font)
+                        #         self.cells[i][column].highlight(win, font, corner_font)
+                        #     break
+                        empty = (-1, -1)
+                        for i in range(0, row)[::-1]:
+                            if self.cells[i][column].value == "" and self.grid_access[row][i] == "-":
+                                empty = (i, column)
+                            if self.grid_access[i - 1][column] == "." or i == 0:
+                                break
+                        if empty != (-1, -1):
                             self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.cells[row][i].highlight(win, font, corner_font)
-                        break
-
-            else:
-                if self.grid_access[row + 1][column] == "-":
-                    self.cells[row + 1][column].highlight(win, font, corner_font)
-
-                elif self.grid_access[row + 1][column] == ".":
-                    for i in range(len(self.cells)):
-                        if self.cells[i][column].value == "" and self.grid_access[i][column] == "-":
-                            self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.cells[i][column].highlight(win, font, corner_font)
-                        break
-
+                            self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+                else:
+                    empty = (-1, -1)
+                    for i in range(0, row)[::-1]:
+                        if self.cells[i][column].value == "" and self.grid_access[row][i] == "-":
+                            empty = (i, column)
+                        if self.grid_access[i - 1][column] == "." or i == 0:
+                            break
+                    if empty != (-1, -1):
+                        self.cells[row][column].highlight_line(win, font, corner_font)
+                        self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)

@@ -42,9 +42,17 @@ def temp_check(board):
         if answer == grid_answer:
             print(f"{answer} <---- wow right word")
 
-print(answer_access)
+    for fill in numbering.down:
+        answer = solution.get_string_for_clue(fill)
 
-server = "10.174.28.104"
+        grid_answer = "".join(board.cells[fill['row'] + x][fill['col']].value for x in range(fill['len']))
+
+        if answer == grid_answer:
+            print(f"{answer} <---- wow right word")
+
+print(answer_access)
+#asdfasdfasdfasdfdfasdfs
+server = ""
 port = 5555
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
