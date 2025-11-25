@@ -59,5 +59,6 @@ def main():
         update(my_board, op_board)
 
 print("Thank you for playing!")
+print("Wowzers")
 
 main()
