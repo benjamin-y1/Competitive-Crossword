@@ -51,9 +51,32 @@ def temp_check(board):
             print(f"{answer} <---- wow right word")
 
 print(answer_access)
+
+across_locations = []
+down_locations = []
+
+for clue in numbering.across:
+    if clue['num']:
+        location = [clue['row'], clue['col']]
+
+    across_locations.append(location)
+
+for clue in numbering.down:
+    if clue['num']:
+        location = [clue['row'], clue['col']]
+
+    down_locations.append(location)
+
+print(across_locations)
+print(down_locations)
+
+locations = [across_locations, down_locations]
+
+print(locations)
+
 #asdfasdfasdfasdfdfasdfs
 server = ""
-port = 5555
+port = 5556
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -69,7 +92,7 @@ s.listen(2)
 
 print("Waiting for a connection, Server Started")
 
-boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers), Board(p.width, p.height, 1000, 10, grid_access, grid_numbers)]
+boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
 
 def threaded_client(conn, player):
     conn.send(pickle.dumps(boards[player]))
@@ -105,3 +128,4 @@ while True:
 
     start_new_thread(threaded_client, (conn, currentPlayer))
     currentPlayer += 1
+    print("hello")
