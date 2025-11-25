@@ -60,5 +60,6 @@ def main():
 
 print("Thank you for playing!")
 print("Wowzers")
+print("bad")
 
 main()
