@@ -74,6 +74,27 @@ locations = [across_locations, down_locations]
 
 print(locations)
 
+across_clues = []
+down_clues = []
+
+for clue in numbering.across:
+    answer = solution.get_string_for_clue(clue)
+
+    clue_info = [clue['num'], clue['clue']]
+
+    across_clues.append(clue_info)
+
+for clue in numbering.down:
+    answer = solution.get_string_for_clue(clue)
+
+    clue_info = [clue['num'], clue['clue']]
+
+    down_clues.append(clue_info)
+
+clues = [across_clues, down_clues]
+
+print(clues)
+
 #asdfasdfasdfasdfdfasdfs
 server = ""
 port = 5556
