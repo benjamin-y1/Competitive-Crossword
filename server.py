@@ -116,6 +116,7 @@ print("Waiting for a connection, Server Started")
 boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
 
 def threaded_client(conn, player):
+    conn.send(pickle.dumps(clues))
     conn.send(pickle.dumps(boards[player]))
     reply = ""
     while True:

@@ -1,4 +1,5 @@
 import pygame
+import pickle
 from player import Cell, Board
 from network import Network
 
@@ -17,15 +18,20 @@ def update(my_board, op_board):
     op_board.draw(win, cell_font, cell_corner_font)
     pygame.display.update()
 
+
 #my_board = Board(10, 10, 10)
 
 def main():
     run = True
     clock = pygame.time.Clock()
     n = Network()
-    my_board = n.connect()
-    if isinstance(my_board, Board):
-        print("Connected")
+    n.connect()
+
+    gift = n.receive_board()
+    my_board = n.receive_board()
+
+    print(gift)
+
     my_board.draw(win, cell_font, cell_corner_font)
 
     while run:
