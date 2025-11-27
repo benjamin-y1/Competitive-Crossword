@@ -21,6 +21,19 @@ def update(my_board, op_board):
 
 #my_board = Board(10, 10, 10)
 
+def key_pressed(held_letter, my_board): #held_letter contains event.key
+    letter = pygame.key.name(held_letter).upper() #detects what key is pressed and capitalizes it
+
+    for i in range(len(my_board.cells)):
+        for j in range(len(my_board.cells[i])):
+            if my_board.cells[i][j].colour == (253, 217, 3):
+                my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
+                my_board.draw(win, cell_font, cell_corner_font)
+                break
+        else:
+            continue
+        break
+
 def main():
     run = True
     clock = pygame.time.Clock()
@@ -33,9 +46,13 @@ def main():
     print(gift)
 
     my_board.draw(win, cell_font, cell_corner_font)
+    held_letter = None
+
+    delay = 0.5 #wait 0.5 seconds before holding key works
+    keys_pressed = {} #dictionary containing the keys and their delay timers
 
     while run:
-        clock.tick(60)
+        dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
         n.send_board(my_board)
         op_board = n.receive_board()
@@ -46,17 +63,19 @@ def main():
                 pygame.quit()
 
             if event.type == pygame.KEYDOWN:
-                letter = pygame.key.name(event.key).upper()
+                held_letter = event.key
 
-                for i in range(len(my_board.cells)):
-                    for j in range(len(my_board.cells[i])):
-                        if my_board.cells[i][j].colour == (253, 217, 3):
-                            my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
-                            my_board.draw(win, cell_font, cell_corner_font)
-                            break
-                    else:
-                        continue
-                    break
+                key_pressed(held_letter, my_board)
+                keys_pressed[held_letter] = delay #initialize delay timer
+
+        pressed_keys = pygame.key.get_pressed() #this part must be outside the for event in pygame.event.get() loop
+
+        if held_letter is not None and pressed_keys[held_letter]:
+            if keys_pressed[held_letter] >= 0: #check if delay timer is over or not
+                keys_pressed[held_letter] -= dt
+            else: #delay timer is over
+                keys_pressed[held_letter] = 0
+                key_pressed(held_letter, my_board)
 
         #check_highlight(my_board, win, font)
         #my_board.draw(win, font)
