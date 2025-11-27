@@ -1,6 +1,7 @@
 import pygame
 import pickle
 from player import Cell, Board
+from clues import Clue
 from network import Network
 
 pygame.font.init()
@@ -40,10 +41,12 @@ def main():
     n = Network()
     n.connect()
 
-    gift = n.receive_board()
+    clues_text = n.receive_board()
     my_board = n.receive_board()
 
-    print(gift)
+    across_clues = [Clue(10, (255, 255, 255), j, (0, 0, 0), i) for i, j in clues_text[0]]
+
+    print([i.text for i in across_clues])
 
     my_board.draw(win, cell_font, cell_corner_font)
     held_letter = None
