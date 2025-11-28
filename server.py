@@ -3,6 +3,7 @@ from _thread import *
 from player import Board, Cell
 import pickle
 import random, os, puz
+import pygame
 
 crosswords = "2025 mondays"
 a = random.choice(os.listdir(crosswords))
@@ -115,11 +116,19 @@ print("Waiting for a connection, Server Started")
 
 boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
 
+timer = 0
+clock = pygame.time.Clock()
+
 def threaded_client(conn, player):
+    global timer
+
     conn.send(pickle.dumps(clues))
     conn.send(pickle.dumps(boards[player]))
     reply = ""
     while True:
+        timer += clock.tick(60) / 1000
+        print(timer // 1)
+
         try:
             data = pickle.loads(conn.recv(16384))
             boards[player] = data
@@ -134,6 +143,7 @@ def threaded_client(conn, player):
             # print("Received: ", data)
             # print("Sending: ", reply)
 
+            conn.sendall(timer)
             conn.sendall(pickle.dumps(reply))
 
         except:
