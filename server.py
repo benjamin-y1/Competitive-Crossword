@@ -35,13 +35,16 @@ for clue in numbering.down:
 print(grid_access)
 
 def temp_check(board):
+    corrects = 0
+
     for fill in numbering.across:
         answer = solution.get_string_for_clue(fill)
 
         grid_answer = "".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len']))
 
         if answer == grid_answer:
-            print(f"{answer} <---- wow right word")
+            # print(f"{answer} <---- wow right word")
+            corrects += 1
 
     for fill in numbering.down:
         answer = solution.get_string_for_clue(fill)
@@ -49,7 +52,14 @@ def temp_check(board):
         grid_answer = "".join(board.cells[fill['row'] + x][fill['col']].value for x in range(fill['len']))
 
         if answer == grid_answer:
-            print(f"{answer} <---- wow right word")
+            i = 1 #delete later
+            # print(f"{answer} <---- wow right word")
+
+    if corrects == len(numbering.across):
+        print("wow crossword done")
+        return True
+    else:
+        return False
 
 print(answer_access)
 
@@ -118,21 +128,25 @@ boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations),
 
 timer = 0
 clock = pygame.time.Clock()
+final_time = None
 
 def threaded_client(conn, player):
-    global timer
+    global timer, final_time
 
     conn.send(pickle.dumps(clues))
     conn.send(pickle.dumps(boards[player]))
     reply = ""
     while True:
         timer += clock.tick(60) / 1000
-        print(timer // 1)
 
         try:
             data = pickle.loads(conn.recv(16384))
             boards[player] = data
-            temp_check(boards[player])
+            if temp_check(boards[player]) and not final_time:
+                final_time = int(timer)
+
+            if final_time:
+                print(f"your final time is {final_time}")
 
             if not data:
                 print("Disconnected")
@@ -143,7 +157,7 @@ def threaded_client(conn, player):
             # print("Received: ", data)
             # print("Sending: ", reply)
 
-            conn.sendall(timer)
+            conn.sendall(pickle.dumps(timer))
             conn.sendall(pickle.dumps(reply))
 
         except:

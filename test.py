@@ -58,6 +58,7 @@ def main():
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
         n.send_board(my_board)
+        timer = n.receive_board()
         op_board = n.receive_board()
 
         for event in pygame.event.get():
