@@ -8,7 +8,7 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 1000
+width = 2000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
@@ -44,7 +44,9 @@ def main():
     clues_text = n.receive_board()
     my_board = n.receive_board()
 
-    across_clues = [Clue(10, (255, 255, 255), j, (0, 0, 0), i) for i, j in clues_text[0]]
+    across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i) for i, j in clues_text[0]]
+
+    across_clues[0].draw(win)
 
     print([i.text for i in across_clues])
 
@@ -60,6 +62,8 @@ def main():
         n.send_board(my_board)
         timer = n.receive_board()
         op_board = n.receive_board()
+
+        # print(timer)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
