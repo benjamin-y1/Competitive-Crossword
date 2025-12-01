@@ -22,11 +22,11 @@ class Cell:
         surface = pygame.Surface((50, 50)) #this is the main surface of the cell
         surface.fill(self.colour) #this makes it the right colour
 
-        text_surface = font.render(self.value, False, (0, 0, 0)) #this creates a text surface witht the text in it
+        text_surface = font.render(self.value, True, (0, 0, 0)) #this creates a text surface witht the text in it
         surface.blit(text_surface, (14, 23)) #this blits the text on to the main surface of the code
 
         if self.number: #This is your code
-            text_surface = corner_font.render(str(self.number), False, (0, 0, 0))
+            text_surface = corner_font.render(str(self.number), True, (0, 0, 0))
             surface.blit(text_surface, (2, 0))
 
         border.blit(surface, (1, 1)) #this blits the main surface on to the border surface
@@ -205,7 +205,22 @@ class Board: #this is the object of a board
 
     def press_tab(self, column, row, win, font, corner_font):
         x = column
-        y = row
+        y = 0
+
+        if self.direction == "vertical":
+            zy = row
+
+            for z in range(100000):
+                if zy - z == 0:
+                    y = zy - z
+                    break
+
+                if self.grid_access[zy - z - 1][x] == ".":
+                    y = zy - z
+                    break
+        else:
+            y = row
+
         flag = False
 
         for i in range(100000):
@@ -308,7 +323,8 @@ class Board: #this is the object of a board
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
                     self.cells[row - 1][column].highlight(win, font, corner_font)
-        elif letter == "TAB":
+
+        elif letter == "TAB" or letter == "RETURN":
             self.press_tab(column, row, win, font, corner_font)
 
         elif letter == "SPACE":

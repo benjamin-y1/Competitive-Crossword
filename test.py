@@ -8,7 +8,7 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 2000
+width = 1000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
