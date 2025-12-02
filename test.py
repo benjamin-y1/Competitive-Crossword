@@ -43,14 +43,24 @@ def main():
 
     clues_text = n.receive_board()
     my_board = n.receive_board()
-
     across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i) for i, j in clues_text[0]]
 
-    across_clues[0].draw(win)
+    heights = [10]
 
-    print([i.text for i in across_clues])
+    try:
+        for i in range(len(across_clues)):
+            across_clues[i].starty = sum(heights)
+            across_clues[i].draw(win)
+
+            heights.append(across_clues[i].height)
+
+        print([i.text for i in across_clues])
+
+    except:
+        print("Couldn't Draw Clue: 2")
 
     my_board.draw(win, cell_font, cell_corner_font)
+
     held_letter = None
 
     delay = 0.5 #wait 0.5 seconds before holding key works
