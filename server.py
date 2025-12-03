@@ -4,6 +4,7 @@ from player import Board, Cell
 import pickle
 import random, os, puz
 import pygame
+from powers import Player_Status
 
 crosswords = "2025 mondays"
 a = random.choice(os.listdir(crosswords))
@@ -125,16 +126,19 @@ s.listen(2)
 print("Waiting for a connection, Server Started")
 
 boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
+statuses = [Player_Status(), Player_Status()]
 
 timer = 0
 clock = pygame.time.Clock()
 final_time = None
+bomb_flag = True #temporary
 
 def threaded_client(conn, player):
-    global timer, final_time
+    global timer, final_time, bomb_flag
 
     conn.send(pickle.dumps(clues))
     conn.send(pickle.dumps(boards[player]))
+
     reply = ""
     while True:
         timer += clock.tick(60) / 1000
@@ -142,11 +146,19 @@ def threaded_client(conn, player):
         try:
             data = pickle.loads(conn.recv(16384))
             boards[player] = data
-            if temp_check(boards[player]) and not final_time:
-                final_time = int(timer)
 
-            if final_time:
-                print(f"your final time is {final_time}")
+            if temp_check(boards[player]) and not statuses[player].time:
+                statuses[player].time = int(timer)
+
+            if statuses[player].time:
+                print(f"your final time is {statuses[player].time}")
+                print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
+
+            if int(timer) == 15 and bomb_flag:
+                statuses[1].frozen = True
+                statuses[0].bombed = True
+                statuses[0].bomb_coord = [1, 2, 13, 12]
+                bomb_flag = False
 
             if not data:
                 print("Disconnected")
@@ -159,6 +171,10 @@ def threaded_client(conn, player):
 
             conn.sendall(pickle.dumps(timer))
             conn.sendall(pickle.dumps(reply))
+            conn.sendall(pickle.dumps(statuses[player]))
+
+            if statuses[player].bombed:
+                statuses[player].bombed = False #set bombed status to false after flag has been sent to client
 
         except:
             break

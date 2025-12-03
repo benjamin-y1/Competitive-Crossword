@@ -8,8 +8,8 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 1000
-height = 900
+width = 2000
+height = 300
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
@@ -60,6 +60,12 @@ def main():
         n.send_board(my_board)
         timer = n.receive_board()
         op_board = n.receive_board()
+        my_status = n.receive_board()
+
+        my_status.check_frozen()
+        my_status.check_bombed(my_board)
+
+        #print(timer)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
