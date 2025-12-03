@@ -9,7 +9,7 @@ cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
 width = 2000
-height = 300
+height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
@@ -54,7 +54,7 @@ def main():
 
             heights.append(across_clues[i].height)
 
-        print([i.text for i in across_clues])
+        print([i.new_text for i in across_clues])
 
     except:
         print("Couldn't Draw Clue: 2")

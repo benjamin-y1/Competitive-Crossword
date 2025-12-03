@@ -46,6 +46,8 @@ class Clue:
 
             length  = 0
 
+        self.new_text += self.old_text
+
     def draw(self, win):
         try:
             self.add_line_break()
@@ -57,6 +59,7 @@ class Clue:
 
             for line in self.new_text.split("\n"):
                 text_surface = font.render(line, True, self.colour)
+                print(line)
                 surface.blit(text_surface, (0, y))
                 y += text_surface.get_height()
 
