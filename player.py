@@ -17,7 +17,7 @@ class Cell:
 
     def draw(self, win, font, corner_font): #this is like the update function, it redraws the cell everytime it is called and allows us to update the cells dimensions
         border = pygame.Surface((52, 52)) #this is the border of the cell, it is just a black surface behind the main surface
-        border.fill((0, 0, 0)) #this makes it black
+        border.fill((72, 72, 72)) #this makes it black
 
         surface = pygame.Surface((50, 50)) #this is the main surface of the cell
         surface.fill(self.colour) #this makes it the right colour
@@ -153,8 +153,6 @@ class Board: #this is the object of a board
                     continue
 
                 temp = self.cells[i][j].check_if_highlighted() #this is the cell that is being highlighted
-                if temp:
-                    print(temp)
 
                 if temp == 2: #this will swap the direction of the typing if needed
                     if self.direction == "horizontal":

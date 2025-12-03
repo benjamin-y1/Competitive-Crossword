@@ -43,18 +43,24 @@ def main():
 
     clues_text = n.receive_board()
     my_board = n.receive_board()
-    across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i) for i, j in clues_text[0]]
-
-    heights = [10]
+    across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i, 800) for i, j in clues_text[0]]
+    down_clues = [Clue((255, 255, 255), j, (0,0,0), i, 1000) for i, j in clues_text[1]]
+    across_heights = [10]
+    down_heights = [10]
 
     try:
         for i in range(len(across_clues)):
-            across_clues[i].starty = sum(heights)
+            across_clues[i].starty = sum(across_heights)
             across_clues[i].draw(win)
 
-            heights.append(across_clues[i].height)
+            across_heights.append(across_clues[i].height)
 
-        print([i.new_text for i in across_clues])
+        for i in range(len(down_clues)):
+            down_clues[i].starty = sum(down_heights)
+            down_clues[i].draw(win)
+
+            down_heights.append(down_clues[i].height)
+
 
     except:
         print("Couldn't Draw Clue: 2")

@@ -3,7 +3,7 @@ pygame.font.init()
 font = pygame.font.SysFont('Arial', 15)
 
 class Clue:
-    def __init__(self, background, text, colour, number):
+    def __init__(self, background, text, colour, number, startx):
         self.height = font.size("Tg")[1]
         self.background = background
         self.old_text = str(number) + "." + " " + text
@@ -11,7 +11,7 @@ class Clue:
         self.colour = colour
         self.number = number
         self.rect = ""
-        self.startx = 800
+        self.startx = startx
         self.starty = self.height
         self.width = 200
 
