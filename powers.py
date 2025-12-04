@@ -20,3 +20,12 @@ class Player_Status:
                 for j in range(y1, y2 + 1):
                     if board.grid_access[i][j] == "-":
                         board.cells[i][j].value = "X"
+
+class Status_Request:
+    def __init__(self):
+        self.bomb = False
+        self.fromzen = False
+
+    def request(self, x):
+        if x == "bomb":
+            self.bomb = True

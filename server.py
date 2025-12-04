@@ -1,10 +1,12 @@
 import socket
 from _thread import *
+from urllib.request import Request
+
 from player import Board, Cell
 import pickle
 import random, os, puz
 import pygame
-from powers import Player_Status
+from powers import Player_Status, Status_Request
 
 crosswords = "2025 mondays"
 a = random.choice(os.listdir(crosswords))
@@ -127,6 +129,7 @@ print("Waiting for a connection, Server Started")
 
 boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
 statuses = [Player_Status(), Player_Status()]
+requests = [Status_Request(), Status_Request()]
 
 timer = 0
 clock = pygame.time.Clock()
@@ -137,15 +140,22 @@ def threaded_client(conn, player):
     global timer, final_time, bomb_flag
 
     conn.send(pickle.dumps(clues))
+    conn.send(pickle.dumps(statuses[player]))
     conn.send(pickle.dumps(boards[player]))
+    print("Sent Stuff")
 
     reply = ""
     while True:
         timer += clock.tick(60) / 1000
 
         try:
+            player_request = pickle.loads(conn.recv(2048))
+            requests[player] = player_request
+            print("Received", player_request)
+
             data = pickle.loads(conn.recv(16384))
             boards[player] = data
+            print("Received", data)
 
             if temp_check(boards[player]) and not statuses[player].time:
                 statuses[player].time = int(timer)
@@ -154,11 +164,11 @@ def threaded_client(conn, player):
                 print(f"your final time is {statuses[player].time}")
                 print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
 
-            if int(timer) == 15 and bomb_flag:
-                statuses[1].frozen = True
-                statuses[0].bombed = True
-                statuses[0].bomb_coord = [1, 2, 13, 12]
-                bomb_flag = False
+            if requests[player].bomb:
+                statuses[(player + 1) % 2].bombed = True
+                x1 = random.randint(0, p.width - 1)
+                y1 = random.randint(0, p.height - 1)
+                statuses[(player + 1) % 2].bomb_coord = [x1, y1, x1 + 2, y1 + 2 ]
 
             if not data:
                 print("Disconnected")
@@ -169,8 +179,14 @@ def threaded_client(conn, player):
             # print("Received: ", data)
             # print("Sending: ", reply)
 
+            requests[player].bomb = False
+
+            conn.sendall(pickle.dumps(requests[player]))
+
             conn.sendall(pickle.dumps(timer))
+
             conn.sendall(pickle.dumps(reply))
+
             conn.sendall(pickle.dumps(statuses[player]))
 
             if statuses[player].bombed:

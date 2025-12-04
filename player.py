@@ -269,7 +269,7 @@ class Board: #this is the object of a board
         self.cells[y][x].highlight(win, font, corner_font)
         self.highlight_line_blue(y, x, win, font, corner_font)
 
-    def move_to_the_next(self, column, row, win, font, corner_font, letter):
+    def move_to_the_next(self, column, row, win, font, corner_font, letter, request):
         print(letter)
         if letter == "BACKSPACE":
 
@@ -327,6 +327,9 @@ class Board: #this is the object of a board
 
         elif letter == "SPACE":
             pass
+
+        elif letter == "RIGHT SHIFT":
+            request.bomb = True
 
         elif letter == "UP":
             if self.direction == "horizontal":
