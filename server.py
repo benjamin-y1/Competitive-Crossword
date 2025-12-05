@@ -109,7 +109,7 @@ print(clues)
 
 #asdfasdfasdfasdfdfasdfs
 server = ""
-port = 5556
+port = 5555
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -144,7 +144,9 @@ def threaded_client(conn, player):
         timer += clock.tick(60) / 1000
 
         try:
+            print("loading")
             data = pickle.loads(conn.recv(16384))
+            print("woohoo i have loaded")
             boards[player] = data
 
             if temp_check(boards[player]) and not statuses[player].time:
@@ -154,11 +156,11 @@ def threaded_client(conn, player):
                 print(f"your final time is {statuses[player].time}")
                 print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
 
-            if int(timer) == 15 and bomb_flag:
-                statuses[1].frozen = True
-                statuses[0].bombed = True
-                statuses[0].bomb_coord = [1, 2, 13, 12]
-                bomb_flag = False
+            # if int(timer) == 15 and bomb_flag:
+            #     statuses[1].frozen = True
+            #     statuses[0].bombed = True
+            #     statuses[0].bomb_coord = [0, 0, 14, 14]
+            #     bomb_flag = False
 
             if not data:
                 print("Disconnected")
