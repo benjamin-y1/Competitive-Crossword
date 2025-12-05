@@ -3,6 +3,7 @@ import pickle
 from player import Cell, Board
 from clues import Clue
 from network import Network
+from powers import Power_ups
 
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
@@ -15,20 +16,26 @@ win.fill((255, 255, 255))
 
 def update(my_board, op_board):
     my_board.check_highlight(win, cell_font, cell_corner_font)
+    print("chekced hilighted", my_board)
     my_board.draw(win, cell_font, cell_corner_font)
+    print("updated board", my_board)
     op_board.draw(win, cell_font, cell_corner_font)
+    print("updated op board", op_board)
     pygame.display.update()
 
 
 #my_board = Board(10, 10, 10)
 
-def key_pressed(held_letter, my_board, requests): #held_letter contains event.key
+def key_pressed(held_letter, my_board, request): #held_letter contains event.key
     letter = pygame.key.name(held_letter).upper() #detects what key is pressed and capitalizes it
+
+    if letter == "RIGHT SHIFT":
+        request.bomb = True
 
     for i in range(len(my_board.cells)):
         for j in range(len(my_board.cells[i])):
             if my_board.cells[i][j].colour == (253, 217, 3):
-                my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter, requests)
+                my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
                 my_board.draw(win, cell_font, cell_corner_font)
                 break
 
@@ -39,14 +46,14 @@ def key_pressed(held_letter, my_board, requests): #held_letter contains event.ke
 def main():
     run = True
     clock = pygame.time.Clock()
+
+    request = Power_ups()
+
     n = Network()
     n.connect()
 
     clues_text = n.receive_board()
     print("Received clues")
-
-    requests = n.receive_board()
-    print("Received requests")
 
     my_board = n.receive_board()
     print("Received my_board")
@@ -82,19 +89,32 @@ def main():
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
-        n.send_board(requests)
-        n.send_board(my_board)
+        n.send_board(request)
+        print("Sent request")
 
-        requests = n.receive_board()
+        request.bomb = False
+        print("reset request")
+
+        n.send_board(my_board)
+        print("Sent board")
 
         timer = n.receive_board()
-
+        print("Received timer", timer)
         op_board = n.receive_board()
-
+        print("Received op_board", op_board)
         my_status = n.receive_board()
+        print("Received", my_status)
 
-        my_status.check_frozen()
-        my_status.check_bombed(my_board)
+        if isinstance(my_status, Power_ups):
+            if my_status.bomb:
+                print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
+
+
+
+        # my_status.check_frozen()
+        # print("checked frozen")
+        # my_status.check_bombed(my_board)
+        # print("checked bombed")
 
         #print(timer)
 
@@ -106,7 +126,7 @@ def main():
             if event.type == pygame.KEYDOWN:
                 held_letter = event.key
 
-                key_pressed(held_letter, my_board, requests)
+                key_pressed(held_letter, my_board, request)
                 keys_pressed[held_letter] = delay #initialize delay timer
 
         pressed_keys = pygame.key.get_pressed() #this part must be outside the for event in pygame.event.get() loop
@@ -116,16 +136,13 @@ def main():
                 keys_pressed[held_letter] -= dt
             else: #delay timer is over
                 keys_pressed[held_letter] = 0
-                key_pressed(held_letter, my_board, requests)
-
+                key_pressed(held_letter, my_board, request)
+        print("checked keys")
         #check_highlight(my_board, win, font)
         #my_board.draw(win, font)
         #pygame.display.update()
 
         update(my_board, op_board)
-
-print("Thank you for playing!")
-print("Wowzers")
-print("bad")
+        print("updated")
 
 main()
