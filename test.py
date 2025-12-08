@@ -31,17 +31,17 @@ def key_pressed(held_letter, my_board, request): #held_letter contains event.key
 
     if letter == "RIGHT SHIFT":
         request.bomb = True
+    else:
+        for i in range(len(my_board.cells)):
+            for j in range(len(my_board.cells[i])):
+                if my_board.cells[i][j].colour == (253, 217, 3):
+                    my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
+                    my_board.draw(win, cell_font, cell_corner_font)
+                    break
 
-    for i in range(len(my_board.cells)):
-        for j in range(len(my_board.cells[i])):
-            if my_board.cells[i][j].colour == (253, 217, 3):
-                my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
-                my_board.draw(win, cell_font, cell_corner_font)
-                break
-
-        else:
-            continue
-        break
+            else:
+                continue
+            break
 
 def main():
     run = True
@@ -102,12 +102,12 @@ def main():
         print("Received timer", timer)
         op_board = n.receive_board()
         print("Received op_board", op_board)
-        my_status = n.receive_board()
-        print("Received", my_status)
+        # my_status = n.receive_board()
+        # print("Received", my_status)
 
-        if isinstance(my_status, Power_ups):
-            if my_status.bomb:
-                print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
+        # if isinstance(my_status, Power_ups):
+        #     if my_status.bomb:
+        #         print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
 
 
 

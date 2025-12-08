@@ -150,16 +150,16 @@ def threaded_client(conn, player):
         timer += clock.tick(60) / 1000
 
         try:
-            player_request = pickle.loads(conn.recv(2048))
-            print("Received", player_request)
+            player_request = pickle.loads(conn.recv(61))
+            print(f"Received Player Requests:", player_request)
             temp[(player + 1) % 2] = player_request
-            print("Assinged", player_request)
+            print("Assinged Player requests", player_request)
 
+            data = pickle.loads(conn.recv(13567))
 
-            data = pickle.loads(conn.recv(16384))
-            print("Received", data)
+            print(f"Received player board", data)
             boards[player] = data
-            print("Assinged", data)
+            print("Assinged player board", data)
 
             # if temp_check(boards[player]) and not statuses[player].time:
             #     statuses[player].time = int(timer)
@@ -186,7 +186,7 @@ def threaded_client(conn, player):
 
             conn.sendall(pickle.dumps(timer))
             conn.sendall(pickle.dumps(reply)) # op_board
-            conn.sendall(pickle.dumps(temp[player])) # my status
+            # conn.sendall(pickle.dumps(temp[player])) # my status
             print("Sent Info")
 
             # if statuses[player].bombed:

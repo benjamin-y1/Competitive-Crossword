@@ -328,9 +328,6 @@ class Board: #this is the object of a board
         elif letter == "SPACE":
             pass
 
-        elif letter == "RIGHT SHIFT":
-            request.bomb = True
-
         elif letter == "UP":
             if self.direction == "horizontal":
                 self.direction = "vertical"
