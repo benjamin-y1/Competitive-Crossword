@@ -186,7 +186,7 @@ def threaded_client(conn, player):
 
             conn.sendall(pickle.dumps(timer))
             conn.sendall(pickle.dumps(reply)) # op_board
-            # conn.sendall(pickle.dumps(temp[player])) # my status
+            # conn.sendall(pickle.dumps(temp[(player + 1) % 2])) # my status
             print("Sent Info")
 
             # if statuses[player].bombed:

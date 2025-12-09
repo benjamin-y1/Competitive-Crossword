@@ -92,19 +92,21 @@ def main():
         n.send_board(request)
         print("Sent request")
 
-        request.bomb = False
-        print("reset request")
+        # request.bomb = False
+        # print("reset request")
 
         n.send_board(my_board)
         print("Sent board")
 
         timer = n.receive_board()
         print("Received timer", timer)
+
         op_board = n.receive_board()
         print("Received op_board", op_board)
+
         # my_status = n.receive_board()
         # print("Received", my_status)
-
+        #
         # if isinstance(my_status, Power_ups):
         #     if my_status.bomb:
         #         print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
@@ -145,4 +147,4 @@ def main():
         update(my_board, op_board)
         print("updated")
 
-main()
+# main()
