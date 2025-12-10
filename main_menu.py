@@ -6,8 +6,12 @@ width = 2000
 height = 900
 
 win = pygame.display.set_mode((width, height))
+pygame.display.set_caption("Competitive Crossword")
 win.fill((255, 255, 255))
+
 font = pygame.font.SysFont('Arial', 30)
+
+pygame.mixer.init()
 
 def main_menu():
     run = True
@@ -23,7 +27,12 @@ def main_menu():
     start.fill((255, 255, 255))
     start.blit(start_text, (0,0))
 
-    win.blit(start, (0, 200))
+    start_rect = start.get_rect(topleft=(win.get_width() / 2 - 280, 600))
+
+    win.blit(start, (win.get_width()/2 - 280, 600))
+
+    select_button = pygame.mixer.Sound("selection-sound.mp3")
+    sound_played = False
 
     while run:
 
@@ -35,7 +44,22 @@ def main_menu():
                 pygame.quit()
                 sys.exit()
 
+            if start_rect.collidepoint(pygame.mouse.get_pos()):
+                start.fill((167, 216, 255))
+                if not sound_played:
+                    select_button.play()
 
+                    sound_played = True
+
+            else:
+                start.fill((255, 255, 255))
+
+                sound_played = False
+
+            start.blit(start_text, (0, 0))
+            win.blit(start, start_rect)
+
+            pygame.display.update()
 
         pygame.display.update()
 
