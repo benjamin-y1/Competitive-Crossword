@@ -12,6 +12,7 @@ class Cell:
         self.rect = "" #this is a temporary variable that will be used to store the rect of the cell to allow collision
         self.num_clicks = 0 #this stores how many times the user has clicked on the cell, this allows the program to know when to switch the direction to vertical or horizontal
         self.number = number #this is your code
+        self.current_cell = [0, 0] #row, column
 
         self.mousedown = False #Jane added this it just a temp variable to detect when the mouse is down.
 
@@ -60,18 +61,13 @@ class Cell:
 
         return False
 
-    def highlight(self, win, font, corner_font): #this makes the cell yellow then updates the board
-        yellow = (253, 217, 3)
-        self.colour = yellow
-        self.draw(win, font, corner_font)
-
     def highlight_line(self, win, font, corner_font): #this makes the cell blue then updates the board
         blue = (167, 216, 255)
         self.colour = blue
         self.draw(win, font, corner_font)
 
 class Board: #this is the object of a board
-    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, locations): #the board is basically a list of cells
+    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
         self.cells = [[] for i in range(height)] #this is the collection of cells
         self.height = height #this is the number of cells vertically
         self.width = width #this is the number of cells horizontally
@@ -79,8 +75,10 @@ class Board: #this is the object of a board
         self.start_y = start_y #this is the y corridnate
         self.grid_access = grid_access
         self.grid_numbers = grid_numbers
+        self.grid_answers = grid_answers
         self.direction = "horizontal" #this is the direction of typing
         self.locations = locations
+        self.current_cell = [0, 0]
 
         for i in range(self.height): #this creates the list of cells
             for j in range(self.width):
@@ -107,6 +105,12 @@ class Board: #this is the object of a board
                if self.grid_access[i][j] == "-":
                     self.cells[i][j].num_clicks = x
 
+    def highlight(self, win, font, corner_font, row, column): #this makes the cell yellow then updates the board
+        yellow = (253, 217, 3)
+        self.cells[row][column].colour = yellow
+        self.current_cell = [row, column]
+        self.cells[row][column].draw(win, font, corner_font)
+
     def highlight_line_blue(self, row, column, win, font, corner_font):
         if self.direction == "horizontal":
             self.whiten(win, font, corner_font)
@@ -125,7 +129,7 @@ class Board: #this is the object of a board
                 elif self.grid_access[row][k] == ".":
                     break
 
-            self.cells[row][column].highlight(win, font, corner_font)
+            self.highlight(win, font, corner_font, row, column)
 
         elif self.direction == "vertical":
             self.whiten(win, font, corner_font)
@@ -144,7 +148,7 @@ class Board: #this is the object of a board
                 else:
                     break
 
-            self.cells[row][column].highlight(win, font, corner_font)
+            self.highlight(win, font, corner_font, row, column)
 
     def check_highlight(self, win, font, corner_font): #this checks if the cell should be higlighted than it highlightes it and then highliths the row or the column that the cell is in
         for i in range(len(self.cells)):
@@ -178,7 +182,7 @@ class Board: #this is the object of a board
                            elif self.grid_access[i][k] == ".":
                                break
 
-                        self.cells[i][j].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, i, j)
 
                     elif self.direction == "vertical":
                         self.whiten(win, font, corner_font)
@@ -197,7 +201,7 @@ class Board: #this is the object of a board
                             elif self.grid_access[l][j] == ".":
                                 break
 
-                        self.cells[i][j].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, i, j)
 
         pygame.display.update()
 
@@ -266,7 +270,7 @@ class Board: #this is the object of a board
                     break
 
         self.whiten(win, font, corner_font)
-        self.cells[y][x].highlight(win, font, corner_font)
+        self.highlight(win, font, corner_font, y, x)
         self.highlight_line_blue(y, x, win, font, corner_font)
 
     def move_to_the_next(self, column, row, win, font, corner_font, letter):
@@ -291,14 +295,14 @@ class Board: #this is the object of a board
                     if column != 0:
                         self.cells[row][column].highlight_line(win, font, corner_font)
 
-                        self.cells[row][column - 1].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, row, column - 1)
 
                 elif self.direction == "vertical":
                     self.cells[row - 1][column].value = ""
                     if row != 0:
                         self.cells[row][column].highlight_line(win, font, corner_font)
 
-                        self.cells[row - 1][column].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, row - 1, column)
 
             elif column == self.width - 1 and self.direction == "horizontal" and self.cells[row][column].value != "":
                 self.cells[row][column].value = ""
@@ -312,7 +316,7 @@ class Board: #this is the object of a board
                 if column != 0:
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
-                    self.cells[row][column - 1].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row, column - 1)
 
             elif self.direction == "vertical":
                 self.cells[row - 1][column].value = ""
@@ -320,7 +324,7 @@ class Board: #this is the object of a board
                 if row != 0:
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
-                    self.cells[row - 1][column].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row - 1, column)
 
         elif letter == "TAB" or letter == "RETURN":
             self.press_tab(column, row, win, font, corner_font)
@@ -332,7 +336,7 @@ class Board: #this is the object of a board
             if self.direction == "horizontal":
                 self.direction = "vertical"
                 self.whiten(win, font, corner_font)
-                self.cells[row][column].highlight(win, font, corner_font)
+                self.highlight(win, font, corner_font, row, column)
 
                 for i in range(row + 1, self.height):
                     if self.grid_access[i][column] == "-":
@@ -353,14 +357,14 @@ class Board: #this is the object of a board
                     pass
 
                 elif self.grid_access[row - 1][column] == "-":
-                    self.cells[row - 1][column].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row - 1, column)
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
                 elif self.grid_access[row - 1][column] == ".":
                     for i in range(0, row)[::-1]:
                         if self.grid_access[i][column] == "-":
                             self.whiten(win, font, corner_font)
-                            self.cells[i][column].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, i, column)
 
                             for j in range(0, i)[::-1]:
                                 if self.grid_access[j][column] == "-":
@@ -375,7 +379,7 @@ class Board: #this is the object of a board
             if self.direction == "horizontal":
                 self.direction = "vertical"
                 self.whiten(win, font, corner_font)
-                self.cells[row][column].highlight(win, font, corner_font)
+                self.highlight(win, font, corner_font, row, column)
 
                 for i in range(row + 1, self.height):
                     if self.grid_access[i][column] == "-":
@@ -396,14 +400,14 @@ class Board: #this is the object of a board
                     pass
 
                 elif self.grid_access[row + 1][column] == "-":
-                    self.cells[row + 1][column].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row + 1, column)
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
                 elif self.grid_access[row + 1][column] == ".":
                     for i in range(row + 1, self.height):
                         if self.grid_access[i][column] == "-":
                             self.whiten(win, font, corner_font)
-                            self.cells[i][column].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, i, column)
 
                             for j in range(i + 1, self.height):
                                 if self.grid_access[j][column] == "-":
@@ -418,7 +422,7 @@ class Board: #this is the object of a board
             if self.direction == "vertical":
                 self.direction = "horizontal"
                 self.whiten(win, font, corner_font)
-                self.cells[row][column].highlight(win, font, corner_font)
+                self.highlight(win, font, corner_font, row, column)
 
                 for i in range(column + 1, self.width):
                     if self.grid_access[row][i] == "-":
@@ -439,14 +443,14 @@ class Board: #this is the object of a board
                     pass
 
                 elif self.grid_access[row][column + 1] == "-":
-                    self.cells[row][column + 1].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row, column + 1)
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
                 elif self.grid_access[row][column + 1] == ".":
                     for i in range(column + 1, self.width):
                         if self.grid_access[row][i] == "-":
                             self.whiten(win, font, corner_font)
-                            self.cells[row][i].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, row, i)
 
                             for j in range(i + 1, self.width):
                                 if self.grid_access[row][j] == "-":
@@ -461,7 +465,7 @@ class Board: #this is the object of a board
             if self.direction == "vertical":
                 self.direction = "horizontal"
                 self.whiten(win, font, corner_font)
-                self.cells[row][column].highlight(win, font, corner_font)
+                self.highlight(win, font, corner_font, row, column)
 
                 for i in range(column + 1, self.width):
                     if self.grid_access[row][i] == "-":
@@ -482,7 +486,7 @@ class Board: #this is the object of a board
                     pass
 
                 elif self.grid_access[row][column - 1] == "-":
-                    self.cells[row][column - 1].highlight(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row, column - 1)
                     self.cells[row][column].highlight_line(win, font, corner_font)
 
 
@@ -490,7 +494,7 @@ class Board: #this is the object of a board
                     for i in range(0, column - 1)[::-1]:
                         if self.grid_access[row][i] == "-":
                             self.whiten(win, font, corner_font)
-                            self.cells[row][i].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, row, i)
 
                             for j in range(0, i)[::-1]:
                                 if self.grid_access[row][j] == "-":
@@ -514,14 +518,14 @@ class Board: #this is the object of a board
             if self.direction == "horizontal":
                 if column + 1 != self.width:
                     if self.grid_access[row][column + 1] == "-":
-                        self.cells[row][column + 1].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, row, column + 1)
                         self.cells[row][column].highlight_line(win, font, corner_font)
 
                     elif self.grid_access[row][column + 1] == ".":
                     # for i in range(len(self.cells[row])):
                     #     if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
                     #         self.cells[row][column].highlight_line(win, font, corner_font)
-                    #         self.cells[row][i].highlight(win, font, corner_font)
+                    #         self.highlight(win, font, corner_font, row, i)
                     #     break
                         empty = (-1, -1)
                         for i in range(0, column)[::-1]:
@@ -531,7 +535,7 @@ class Board: #this is the object of a board
                                 break
                         if empty != (-1, -1):
                             self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, empty[0], empty[1])
 
                 else:
                     empty = (-1, -1)
@@ -542,19 +546,19 @@ class Board: #this is the object of a board
                             break
                     if empty != (-1, -1):
                         self.cells[row][column].highlight_line(win, font, corner_font)
-                        self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font,empty[0], empty[1])
 
             elif self.direction == "vertical":
                 if row + 1 != self.height:
                     if self.grid_access[row + 1][column] == "-":
-                        self.cells[row + 1][column].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, row + 1, column)
                         self.cells[row][column].highlight_line(win, font, corner_font)
 
                     elif self.grid_access[row + 1][column] == "." or row + 1 == self.height:
                         # for i in range(len(self.cells)):
                         #     if self.cells[i][column].value == "" and self.grid_access[i][column] == "-":
                         #         self.cells[row][column].highlight_line(win, font, corner_font)
-                        #         self.cells[i][column].highlight(win, font, corner_font)
+                        #         self.highlight(win, font, corner_font, i, column)
                         #     break
                         empty = (-1, -1)
                         for i in range(0, row)[::-1]:
@@ -564,7 +568,7 @@ class Board: #this is the object of a board
                                 break
                         if empty != (-1, -1):
                             self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+                            self.highlight(win, font, corner_font, empty[0], empty[1])
                 else:
                     empty = (-1, -1)
                     for i in range(0, row)[::-1]:
@@ -574,6 +578,21 @@ class Board: #this is the object of a board
                             break
                     if empty != (-1, -1):
                         self.cells[row][column].highlight_line(win, font, corner_font)
-                        self.cells[empty[0]][empty[1]].highlight(win, font, corner_font)
+                        self.highlight(win, font, corner_font, empty[0], empty[1])
 
+    def find_clue(self):
+        x = self.current_cell[1]
+        y = self.current_cell[0]
 
+        for i in range(100000): #on everyone soul i am NOT missing return statement on some paths so pycharm can stay a smelly bum bum
+            if self.direction == "horizontal":
+                if [y, x] in self.locations[0]:
+                    return [y, x]
+                else:
+                    x -= 1
+
+            elif self.direction == "vertical":
+                if [y, x] in self.locations[1]:
+                    return [y, x]
+                else:
+                    y -= 1

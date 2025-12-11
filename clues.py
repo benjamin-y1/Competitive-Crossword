@@ -5,7 +5,7 @@ font = pygame.font.SysFont('Arial', 15)
 class Clue:
     def __init__(self, background, text, colour, number, startx):
         self.height = font.size("Tg")[1]
-        self.background = background
+        self.background = background #background colour
         self.old_text = str(number) + "." + " " + text
         self.new_text = ""
         self.colour = colour
@@ -47,6 +47,7 @@ class Clue:
             length  = 0
 
         self.new_text += self.old_text
+        self.old_text = ""
 
     def draw(self, win):
         try:
@@ -68,3 +69,15 @@ class Clue:
 
         except:
             print("Couldn't Draw Clue")
+
+    def whiten(self, win):
+        white = (255, 255, 255)
+
+        self.background = white
+        self.draw(win)
+
+    def highlight_blue(self, win):
+        blue = (167, 216, 255)
+
+        self.background = blue
+        self.draw(win)

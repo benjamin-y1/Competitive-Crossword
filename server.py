@@ -1,7 +1,5 @@
 import socket
 from _thread import *
-from urllib.request import Request
-
 from player import Board, Cell
 import pickle
 import random, os, puz
@@ -125,7 +123,10 @@ except socket.error as e:
 
 s.listen(2)
 
-boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, locations)]
+print("Waiting for a connection, Server Started")
+
+boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, answer_access, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, answer_access, locations)]
+statuses = [Player_Status(), Player_Status()]
 
 timer = 0
 clock = pygame.time.Clock()
@@ -161,18 +162,22 @@ def threaded_client(conn, player):
             boards[player] = data
             print("Assinged player board", data)
 
-            # if temp_check(boards[player]) and not statuses[player].time:
-            #     statuses[player].time = int(timer)
-            # print("Did this idk what it is")
-            #
-            # if statuses[player].time:
-            #     print(f"your final time is {statuses[player].time}")
-            #     print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
-            # print("Checked Final Time")
-            #
-            # if statuses[player].time:
-            #     statuses[(player + 1) % 2].bombed = True
-            # print("Updated Statuses")
+            if statuses[player].time > 0:
+                print(f"your final time is {statuses[player].time}")
+                print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
+                statuses[(player + 1) % 2].time = -1
+
+            # if int(timer) == 15 and bomb_flag:
+            #     statuses[1].frozen = True
+            #     statuses[0].bombed = True
+            #     statuses[0].bomb_coord = [0, 0, 14, 14]
+            #     bomb_flag = False
+
+            if int(timer) % 10 == 0:
+                statuses[player].free = True
+
+            if int(timer) % 10 == 1:
+                statuses[player].free = False
 
             if not data:
                 print("Disconnected")
