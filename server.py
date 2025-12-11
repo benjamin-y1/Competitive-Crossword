@@ -109,7 +109,7 @@ print(clues)
 
 #asdfasdfasdfasdfdfasdfs
 server = ""
-port = 5555
+port = 5556
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -132,25 +132,35 @@ timer = 0
 clock = pygame.time.Clock()
 final_time = None
 bomb_flag = True #temporary
+print("initilized clock")
+
+temp = ["", ""]
+print("created temp variables")
+
+print("Waiting for a connection, Server Started")
 
 def threaded_client(conn, player):
     global timer, final_time, bomb_flag
 
     conn.send(pickle.dumps(clues))
     conn.send(pickle.dumps(boards[player]))
+    print("Sent Stuff")
 
     reply = ""
     while True:
         timer += clock.tick(60) / 1000
 
         try:
-            print("loading")
-            data = pickle.loads(conn.recv(16384))
-            print("woohoo i have loaded")
-            boards[player] = data
+            player_request = pickle.loads(conn.recv(61))
+            print(f"Received Player Requests:", player_request)
+            temp[(player + 1) % 2] = player_request
+            print("Assinged Player requests", player_request)
 
-            if temp_check(boards[player]) and not statuses[player].time:
-                statuses[player].time = int(timer)
+            data = pickle.loads(conn.recv(13567))
+
+            print(f"Received player board", data)
+            boards[player] = data
+            print("Assinged player board", data)
 
             if statuses[player].time > 0:
                 print(f"your final time is {statuses[player].time}")
@@ -174,16 +184,18 @@ def threaded_client(conn, player):
                 break
             else:
                 reply = boards[(player + 1) % 2]
+                print("assigend", reply)
 
             # print("Received: ", data)
             # print("Sending: ", reply)
 
             conn.sendall(pickle.dumps(timer))
-            conn.sendall(pickle.dumps(reply))
-            conn.sendall(pickle.dumps(statuses[player]))
+            conn.sendall(pickle.dumps(reply)) # op_board
+            # conn.sendall(pickle.dumps(temp[(player + 1) % 2])) # my status
+            print("Sent Info")
 
-            if statuses[player].bombed:
-                statuses[player].bombed = False #set bombed status to false after flag has been sent to client
+            # if statuses[player].bombed:
+            #     statuses[player].bombed = False #set bombed status to false after flag has been sent to client
 
         except:
             break

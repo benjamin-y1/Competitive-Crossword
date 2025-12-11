@@ -18,6 +18,7 @@ class Network:
 
     def send_board(self, board):
         try:
+            print(len(pickle.dumps(board)))
             self.client.sendall(pickle.dumps(board))
 
         except:
@@ -25,7 +26,7 @@ class Network:
 
     def receive_board(self):
         try:
-            return pickle.loads(self.client.recv(16384))
+            return pickle.loads(self.client.recv(18432))
 
         except:
             print("Couldn't receive board")
