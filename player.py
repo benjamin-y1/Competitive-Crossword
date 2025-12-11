@@ -67,7 +67,7 @@ class Cell:
         self.draw(win, font, corner_font)
 
 class Board: #this is the object of a board
-    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, locations): #the board is basically a list of cells
+    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
         self.cells = [[] for i in range(height)] #this is the collection of cells
         self.height = height #this is the number of cells vertically
         self.width = width #this is the number of cells horizontally
@@ -75,6 +75,7 @@ class Board: #this is the object of a board
         self.start_y = start_y #this is the y corridnate
         self.grid_access = grid_access
         self.grid_numbers = grid_numbers
+        self.grid_answers = grid_answers
         self.direction = "horizontal" #this is the direction of typing
         self.locations = locations
         self.current_cell = [0, 0]

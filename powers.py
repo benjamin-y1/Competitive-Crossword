@@ -1,4 +1,5 @@
 from player import Cell
+import random
 
 class Player_Status:
     def __init__(self):
@@ -6,6 +7,7 @@ class Player_Status:
         self.time = None
         self.frozen = False
         self.bombed = False
+        self.free = False
         self.bomb_coord = [0, 0, 0, 0] #x1, y1, x2, y2
 
     def check_frozen(self):
@@ -20,3 +22,15 @@ class Player_Status:
                 for j in range(y1, y2 + 1):
                     if board.grid_access[i][j] == "-":
                         board.cells[i][j].value = "X"
+
+    def check_free(self, width, height, grid_answers, board):
+        if self.free:
+            for x in range(100000):
+                a = random.randint(0, height - 1)
+                b = random.randint(0, width - 1)
+
+                letter = grid_answers[a][b]
+
+                if board.grid_access[a][b] == "-" and board.cells[a][b].value != letter:
+                    board.cells[a][b].value = letter
+                    break

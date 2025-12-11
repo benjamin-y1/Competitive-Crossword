@@ -8,15 +8,17 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 1500
+width = 2000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
-def update(my_board, op_board):
-    my_board.check_highlight(win, cell_font, cell_corner_font)
-    my_board.draw(win, cell_font, cell_corner_font)
-    op_board.draw(win, cell_font, cell_corner_font)
+def update(my_board, op_board, my_status):
+    if not my_status.time:
+        my_board.check_highlight(win, cell_font, cell_corner_font)
+        my_board.draw(win, cell_font, cell_corner_font)
+        op_board.draw(win, cell_font, cell_corner_font)
+
     pygame.display.update()
 
 #my_board = Board(10, 10, 10)
@@ -44,6 +46,36 @@ def highlight_clue(my_board, numbers, current_clue):
         current_clue = new_clue
 
     return current_clue
+
+def blit_timer(current_min, current_s):
+    timer_font = pygame.font.SysFont('Arial', 15)
+    if current_s < 10:
+        time_text = f"current time: {current_min}:0{current_s}"
+    else:
+        time_text = f"current time: {current_min}:{current_s}"
+    text_surface = timer_font.render(time_text, True, (0, 0, 0))
+
+    surface = pygame.Surface((100, 20))
+    surface.fill((255, 255, 255))
+
+    surface.blit(text_surface, (0, 0))
+
+    win.blit(surface, (100, 800))
+
+def you_win(my_status):
+    you_win_font = pygame.font.SysFont('Arial', 100)
+    surface = pygame.Surface((500, 500))
+    surface.fill((255, 255, 255))
+
+    if my_status.time > 0:
+        text_surface = you_win_font.render("you win", True, (0, 0, 0))
+        surface.blit(text_surface, (0, 0))
+        win.blit(surface, (50, 50))
+
+    elif my_status.time < 0:
+        text_surface = you_win_font.render("you lose", True, (0, 0, 0))
+        surface.blit(text_surface, (0, 0))
+        win.blit(surface, (50, 50))
 
 def main():
     run = True
@@ -87,7 +119,6 @@ def main():
     keys_pressed = {} #dictionary containing the keys and their delay timers
 
     while run:
-
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
         n.send_board(my_board)
@@ -97,19 +128,26 @@ def main():
 
         my_status.check_frozen()
         my_status.check_bombed(my_board)
+        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board)
 
-        #print(timer)
+        current_time = int(timer)
+        current_min = int(current_time // 60)
+        current_s = int(current_time % 60)
+
+        blit_timer(current_min, current_s)
+        you_win(my_status)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 run = False
                 pygame.quit()
 
-            if event.type == pygame.KEYDOWN:
-                held_letter = event.key
+            if not my_status.time: #freezes player after they complete the crossword
+                if event.type == pygame.KEYDOWN:
+                    held_letter = event.key
 
-                key_pressed(held_letter, my_board)
-                keys_pressed[held_letter] = delay #initialize delay timer
+                    key_pressed(held_letter, my_board)
+                    keys_pressed[held_letter] = delay #initialize delay timer
 
         pressed_keys = pygame.key.get_pressed() #this part must be outside the for event in pygame.event.get() loop
 
@@ -131,7 +169,7 @@ def main():
 
         current_clue = new_clue
 
-        update(my_board, op_board)
+        update(my_board, op_board, my_status)
 
 print("Thank you for playing!")
 print("Wowzers")
