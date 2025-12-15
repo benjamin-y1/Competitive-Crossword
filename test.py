@@ -14,12 +14,13 @@ height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
-def update(my_board, op_board, my_status):
-    if not my_status.time:
-        my_board.check_highlight(win, cell_font, cell_corner_font)
-        my_board.draw(win, cell_font, cell_corner_font)
-        op_board.draw(win, cell_font, cell_corner_font)
-
+def update(my_board, op_board):
+    my_board.check_highlight(win, cell_font, cell_corner_font)
+    print("chekced hilighted", my_board)
+    my_board.draw(win, cell_font, cell_corner_font)
+    print("updated board", my_board)
+    op_board.draw(win, cell_font, cell_corner_font)
+    print("updated op board", op_board)
     pygame.display.update()
 
 
@@ -42,47 +43,6 @@ def key_pressed(held_letter, my_board, request): #held_letter contains event.key
                 continue
             break
 
-def highlight_clue(my_board, numbers, current_clue):
-    a, b = my_board.find_clue()
-    new_clue = numbers.get(my_board.grid_numbers[a][b])
-
-    if new_clue != current_clue:
-        current_clue.whiten(win)
-        new_clue.highlight_blue(win)
-        current_clue = new_clue
-
-    return current_clue
-
-def blit_timer(current_min, current_s):
-    timer_font = pygame.font.SysFont('Arial', 15)
-    if current_s < 10:
-        time_text = f"current time: {current_min}:0{current_s}"
-    else:
-        time_text = f"current time: {current_min}:{current_s}"
-    text_surface = timer_font.render(time_text, True, (0, 0, 0))
-
-    surface = pygame.Surface((100, 20))
-    surface.fill((255, 255, 255))
-
-    surface.blit(text_surface, (0, 0))
-
-    win.blit(surface, (100, 800))
-
-def you_win(my_status):
-    you_win_font = pygame.font.SysFont('Arial', 100)
-    surface = pygame.Surface((500, 500))
-    surface.fill((255, 255, 255))
-
-    if my_status.time > 0:
-        text_surface = you_win_font.render("you win", True, (0, 0, 0))
-        surface.blit(text_surface, (0, 0))
-        win.blit(surface, (50, 50))
-
-    elif my_status.time < 0:
-        text_surface = you_win_font.render("you lose", True, (0, 0, 0))
-        surface.blit(text_surface, (0, 0))
-        win.blit(surface, (50, 50))
-
 def main():
     run = True
     clock = pygame.time.Clock()
@@ -100,11 +60,6 @@ def main():
 
     across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i, 800) for i, j in clues_text[0]]
     down_clues = [Clue((255, 255, 255), j, (0,0,0), i, 1000) for i, j in clues_text[1]]
-    across_numbers = {c.number: c for c in across_clues}
-    down_numbers = {c.number: c for c in down_clues}
-
-    current_clue = across_numbers[1]
-
     across_heights = [10]
     down_heights = [10]
 
@@ -156,25 +111,22 @@ def main():
         #     if my_status.bomb:
         #         print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
 
-        my_status.check_frozen()
-        my_status.check_bombed(my_board)
-        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board)
 
-        current_time = int(timer)
-        current_min = int(current_time // 60)
-        current_s = int(current_time % 60)
 
-        blit_timer(current_min, current_s)
-        you_win(my_status)
+        # my_status.check_frozen()
+        # print("checked frozen")
+        # my_status.check_bombed(my_board)
+        # print("checked bombed")
+
+        #print(timer)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 run = False
                 pygame.quit()
 
-            if not my_status.time: #freezes player after they complete the crossword
-                if event.type == pygame.KEYDOWN:
-                    held_letter = event.key
+            if event.type == pygame.KEYDOWN:
+                held_letter = event.key
 
                 key_pressed(held_letter, my_board, request)
                 keys_pressed[held_letter] = delay #initialize delay timer
@@ -192,17 +144,7 @@ def main():
         #my_board.draw(win, font)
         #pygame.display.update()
 
-        if my_board.direction == "horizontal":
-            new_clue = highlight_clue(my_board, across_numbers, current_clue)
-        else:
-            new_clue = highlight_clue(my_board, down_numbers, current_clue)
-
-        current_clue = new_clue
-
-        update(my_board, op_board, my_status)
+        update(my_board, op_board)
         print("updated")
 
-print("Thank you for playing!")
-print("Wowzers")
-
-main()
+# main()

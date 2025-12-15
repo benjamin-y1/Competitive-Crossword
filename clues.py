@@ -5,7 +5,7 @@ font = pygame.font.SysFont('Arial', 15)
 class Clue:
     def __init__(self, background, text, colour, number, startx):
         self.height = font.size("Tg")[1]
-        self.background = background #background colour
+        self.background = background
         self.old_text = str(number) + "." + " " + text
         self.new_text = ""
         self.colour = colour
@@ -60,6 +60,7 @@ class Clue:
 
             for line in self.new_text.split("\n"):
                 text_surface = font.render(line, True, self.colour)
+                print(line)
                 surface.blit(text_surface, (0, y))
                 y += text_surface.get_height()
 

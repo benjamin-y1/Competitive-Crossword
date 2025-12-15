@@ -4,108 +4,8 @@ from player import Board, Cell
 import pickle
 import random, os, puz
 import pygame
+from crossword import *
 from powers import Player_Status
-
-crosswords = "2025 mondays"
-a = random.choice(os.listdir(crosswords))
-crossword_path = os.path.join(crosswords, a)
-
-p = puz.read(crossword_path)
-numbering = p.clue_numbering()
-
-grid = puz.Grid(p.fill, p.width, p.height)
-solution = puz.Grid(p.solution, p.width, p.height)
-
-grid_access = []
-answer_access = []
-
-for row in range(p.height):
-    grid_access.append(''.join(grid.get_row(row)))
-    answer_access.append(''.join(solution.get_row(row)))
-
-grid_numbers = [[0 for x in range(p.width)] for y in range(p.height)]
-
-for clue in numbering.across:
-    if clue['num']:
-        grid_numbers[clue['row']][clue['col']] = clue['num']
-
-for clue in numbering.down:
-    if clue['num']:
-        grid_numbers[clue['row']][clue['col']] = clue['num']
-
-print(grid_access)
-
-def temp_check(board):
-    corrects = 0
-
-    for fill in numbering.across:
-        answer = solution.get_string_for_clue(fill)
-
-        grid_answer = "".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len']))
-
-        if answer == grid_answer:
-            # print(f"{answer} <---- wow right word")
-            corrects += 1
-
-    for fill in numbering.down:
-        answer = solution.get_string_for_clue(fill)
-
-        grid_answer = "".join(board.cells[fill['row'] + x][fill['col']].value for x in range(fill['len']))
-
-        if answer == grid_answer:
-            i = 1 #delete later
-            # print(f"{answer} <---- wow right word")
-
-    if corrects == len(numbering.across):
-        print("wow crossword done")
-        return True
-    else:
-        return False
-
-print(answer_access)
-
-across_locations = []
-down_locations = []
-
-for clue in numbering.across:
-    if clue['num']:
-        location = [clue['row'], clue['col']]
-
-    across_locations.append(location)
-
-for clue in numbering.down:
-    if clue['num']:
-        location = [clue['row'], clue['col']]
-
-    down_locations.append(location)
-
-print(across_locations)
-print(down_locations)
-
-locations = [across_locations, down_locations]
-
-print(locations)
-
-across_clues = []
-down_clues = []
-
-for clue in numbering.across:
-    answer = solution.get_string_for_clue(clue)
-
-    clue_info = [clue['num'], clue['clue']]
-
-    across_clues.append(clue_info)
-
-for clue in numbering.down:
-    answer = solution.get_string_for_clue(clue)
-
-    clue_info = [clue['num'], clue['clue']]
-
-    down_clues.append(clue_info)
-
-clues = [across_clues, down_clues]
-
-print(clues)
 
 #asdfasdfasdfasdfdfasdfs
 server = ""
@@ -123,8 +23,6 @@ except socket.error as e:
 
 s.listen(2)
 
-print("Waiting for a connection, Server Started")
-
 boards = [Board(p.width, p.height,10, 10, grid_access, grid_numbers, answer_access, locations), Board(p.width, p.height, 1210, 10, grid_access, grid_numbers, answer_access, locations)]
 statuses = [Player_Status(), Player_Status()]
 
@@ -132,10 +30,7 @@ timer = 0
 clock = pygame.time.Clock()
 final_time = None
 bomb_flag = True #temporary
-print("initilized clock")
-
-temp = ["", ""]
-print("created temp variables")
+print("initilized clock and stuff")
 
 print("Waiting for a connection, Server Started")
 
@@ -151,32 +46,30 @@ def threaded_client(conn, player):
         timer += clock.tick(60) / 1000
 
         try:
-            player_request = pickle.loads(conn.recv(61))
-            print(f"Received Player Requests:", player_request)
-            temp[(player + 1) % 2] = player_request
-            print("Assinged Player requests", player_request)
 
             data = pickle.loads(conn.recv(13567))
 
-            print(f"Received player board", data)
+            print("Received player board", data)
             boards[player] = data
             print("Assinged player board", data)
 
-            if statuses[player].time > 0:
+            if temp_check(boards[player]) and not statuses[player].time:
+                statuses[player].time = int(timer)
+            print("calculated final time")
+
+            if statuses[player].time:
                 print(f"your final time is {statuses[player].time}")
                 print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
-                statuses[(player + 1) % 2].time = -1
+            print("Checked Final Time")
 
-            # if int(timer) == 15 and bomb_flag:
-            #     statuses[1].frozen = True
-            #     statuses[0].bombed = True
-            #     statuses[0].bomb_coord = [0, 0, 14, 14]
-            #     bomb_flag = False
+            if statuses[player].time:
+                statuses[(player + 1) % 2].bombed = True
+            print("Updated Statuses")
 
-            if int(timer) % 10 == 0:
+            if int(timer) % 5 == 0:
                 statuses[player].free = True
 
-            if int(timer) % 10 == 1:
+            if int(timer) % 5 == 1:
                 statuses[player].free = False
 
             if not data:
@@ -191,7 +84,7 @@ def threaded_client(conn, player):
 
             conn.sendall(pickle.dumps(timer))
             conn.sendall(pickle.dumps(reply)) # op_board
-            # conn.sendall(pickle.dumps(temp[(player + 1) % 2])) # my status
+            conn.sendall(pickle.dumps(statuses[player])) # my status
             print("Sent Info")
 
             # if statuses[player].bombed:

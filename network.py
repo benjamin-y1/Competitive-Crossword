@@ -5,8 +5,8 @@ class Network:
 
     def __init__(self):
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.server = "10.174.160.222"
-        self.port = 5555
+        self.server = "10.174.28.104"
+        self.port = 5556
         self.addr = (self.server, self.port)
 
     def connect(self):
@@ -18,7 +18,6 @@ class Network:
 
     def send_board(self, board):
         try:
-            print(len(pickle.dumps(board)))
             self.client.sendall(pickle.dumps(board))
 
         except:
