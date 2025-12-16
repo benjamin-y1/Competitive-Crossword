@@ -3,13 +3,12 @@ import pickle
 from player import Cell, Board
 from clues import Clue
 from network import Network
-from powers import Power_ups
 
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 2000
+width = 1000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
@@ -17,30 +16,26 @@ win.fill((255, 255, 255))
 def update(my_board, op_board, my_status):
     if not my_status.time:
         my_board.check_highlight(win, cell_font, cell_corner_font)
+        print("chekced hilighted", my_board)
         my_board.draw(win, cell_font, cell_corner_font)
+        print("updated board", my_board)
         op_board.draw(win, cell_font, cell_corner_font)
+        print("updated op board", op_board)
 
     pygame.display.update()
 
-
-#my_board = Board(10, 10, 10)
-
-def key_pressed(held_letter, my_board, request): #held_letter contains event.key
+def key_pressed(held_letter, my_board): #held_letter contains event.key
     letter = pygame.key.name(held_letter).upper() #detects what key is pressed and capitalizes it
 
-    if letter == "RIGHT SHIFT":
-        request.bomb = True
-    else:
-        for i in range(len(my_board.cells)):
-            for j in range(len(my_board.cells[i])):
-                if my_board.cells[i][j].colour == (253, 217, 3):
-                    my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
-                    my_board.draw(win, cell_font, cell_corner_font)
-                    break
-
-            else:
-                continue
-            break
+    for i in range(len(my_board.cells)):
+        for j in range(len(my_board.cells[i])):
+            if my_board.cells[i][j].colour == (253, 217, 3):
+                my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
+                my_board.draw(win, cell_font, cell_corner_font)
+                break
+        else:
+            continue
+        break
 
 def highlight_clue(my_board, numbers, current_clue):
     a, b = my_board.find_clue()
@@ -69,26 +64,26 @@ def blit_timer(current_min, current_s):
     win.blit(surface, (100, 800))
 
 def you_win(my_status):
-    you_win_font = pygame.font.SysFont('Arial', 100)
-    surface = pygame.Surface((500, 500))
-    surface.fill((255, 255, 255))
+    if my_status.time:
+        timer_font = pygame.font.SysFont('Arial', 100)
+        text_surface = timer_font.render("you win", True, (0, 0, 0))
+        text_surface2 = timer_font.render("you lose maybe", True, (0, 0, 0))
 
-    if my_status.time > 0:
-        text_surface = you_win_font.render("you win", True, (0, 0, 0))
-        surface.blit(text_surface, (0, 0))
-        win.blit(surface, (50, 50))
+        surface = pygame.Surface((500, 500))
+        surface2 = pygame.Surface((500, 500))
 
-    elif my_status.time < 0:
-        text_surface = you_win_font.render("you lose", True, (0, 0, 0))
+        surface.fill((255, 255, 255))
+        surface2.fill((255, 255, 255))
+
         surface.blit(text_surface, (0, 0))
+        surface2.blit(text_surface, (0, 0))
+
         win.blit(surface, (50, 50))
+        win.blit(surface2, (1000, 50))
 
 def main():
     run = True
     clock = pygame.time.Clock()
-
-    request = Power_ups()
-
     n = Network()
     n.connect()
 
@@ -121,40 +116,26 @@ def main():
 
             down_heights.append(down_clues[i].height)
 
-
     except:
         print("Couldn't Draw Clue: 2")
 
     my_board.draw(win, cell_font, cell_corner_font)
+
     held_letter = None
 
     delay = 0.5 #wait 0.5 seconds before holding key works
     keys_pressed = {} #dictionary containing the keys and their delay timers
+    keys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+            "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+            "tab", "space", "backspace", "return", "up", "left", "right", "down"]
 
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
-        n.send_board(request)
-        print("Sent request")
-
-        # request.bomb = False
-        # print("reset request")
-
         n.send_board(my_board)
-        print("Sent board")
-
         timer = n.receive_board()
-        print("Received timer", timer)
-
         op_board = n.receive_board()
-        print("Received op_board", op_board)
-
-        # my_status = n.receive_board()
-        # print("Received", my_status)
-        #
-        # if isinstance(my_status, Power_ups):
-        #     if my_status.bomb:
-        #         print("Oh noo! I got bombed and I'm on fire, now ill never win this game. Boo hoo. Oh well, gonna go bomb someone i guess.")
+        my_status = n.receive_board()
 
         my_status.check_frozen()
         my_status.check_bombed(my_board)
@@ -175,9 +156,13 @@ def main():
             if not my_status.time: #freezes player after they complete the crossword
                 if event.type == pygame.KEYDOWN:
                     held_letter = event.key
+                    key_name = pygame.key.name(held_letter)
 
-                key_pressed(held_letter, my_board, request)
-                keys_pressed[held_letter] = delay #initialize delay timer
+                    if key_name in keys:
+                        key_pressed(held_letter, my_board)
+                        keys_pressed[held_letter] = delay #initialize delay timer
+                    else:
+                        held_letter = None
 
         pressed_keys = pygame.key.get_pressed() #this part must be outside the for event in pygame.event.get() loop
 
@@ -186,8 +171,8 @@ def main():
                 keys_pressed[held_letter] -= dt
             else: #delay timer is over
                 keys_pressed[held_letter] = 0
-                key_pressed(held_letter, my_board, request)
-        print("checked keys")
+                key_pressed(held_letter, my_board)
+
         #check_highlight(my_board, win, font)
         #my_board.draw(win, font)
         #pygame.display.update()
@@ -200,7 +185,6 @@ def main():
         current_clue = new_clue
 
         update(my_board, op_board, my_status)
-        print("updated")
 
 print("Thank you for playing!")
 print("Wowzers")
