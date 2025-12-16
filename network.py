@@ -18,7 +18,9 @@ class Network:
 
     def send_board(self, board):
         try:
-            self.client.sendall(pickle.dumps(board))
+            board = pickle.dumps(board)
+            print(len(pickle.dumps(board)))
+            self.client.sendall(board)
 
         except:
             print("Couldn't Send Board")

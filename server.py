@@ -47,7 +47,7 @@ def threaded_client(conn, player):
 
         try:
 
-            data = pickle.loads(conn.recv(13567))
+            data = pickle.loads(conn.recv(16500))
 
             print("Received player board", data)
             boards[player] = data
