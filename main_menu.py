@@ -5,6 +5,7 @@ import pygame
 width = 2000
 height = 900
 
+pygame.font.init()
 win = pygame.display.set_mode((width, height))
 pygame.display.set_caption("Competitive Crossword")
 win.fill((255, 255, 255))

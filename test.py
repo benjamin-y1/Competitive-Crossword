@@ -8,10 +8,22 @@ pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
 
-width = 1000
+width = 2000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
+
+bomb_request = 0
+
+bomb_text = start_text = cell_font.render("bomb", True, (255, 255, 255))
+bomb_button = pygame.Surface((200, 500))
+bomb_button.fill((0, 0, 0))
+
+bomb_button.blit(bomb_text, (0, 0))
+
+win.blit(bomb_button, (345, 857))
+
+bomb_rect = bomb_button.get_rect(topleft = (345, 857))
 
 def update(my_board, op_board, my_status):
     if not my_status.time:
@@ -76,7 +88,7 @@ def you_win(my_status):
         surface2.fill((255, 255, 255))
 
         surface.blit(text_surface, (0, 0))
-        surface2.blit(text_surface, (0, 0))
+        surface2.blit(text_surface2, (0, 0))
 
         win.blit(surface, (50, 50))
         win.blit(surface2, (1000, 50))
@@ -130,7 +142,14 @@ def main():
             "tab", "space", "backspace", "return", "up", "left", "right", "down"]
 
     while run:
+        global bomb_request
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
+
+        # print(pygame.mouse.get_pos())
+
+        n.send_board(bomb_request)
+
+        bomb_request = 0
 
         n.send_board(my_board)
         timer = n.receive_board()
@@ -164,6 +183,11 @@ def main():
                     else:
                         held_letter = None
 
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:  # Left mouse button
+                    if bomb_rect.collidepoint(event.pos):
+                        bomb_request = 1
+
         pressed_keys = pygame.key.get_pressed() #this part must be outside the for event in pygame.event.get() loop
 
         if held_letter is not None and pressed_keys[held_letter]:
@@ -181,6 +205,8 @@ def main():
             new_clue = highlight_clue(my_board, across_numbers, current_clue)
         else:
             new_clue = highlight_clue(my_board, down_numbers, current_clue)
+
+        print(bomb_request)
 
         current_clue = new_clue
 

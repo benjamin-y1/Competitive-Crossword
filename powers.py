@@ -16,6 +16,7 @@ class Player_Status:
 
     def check_bombed(self, board): #top-left and bottom-right rectangle coordinates, inclusive
         if self.bombed:
+            print("you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed, you are bombed")
             x1, y1, x2, y2 = self.bomb_coord
 
             for i in range(x1, x2 + 1):

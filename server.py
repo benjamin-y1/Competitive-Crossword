@@ -9,7 +9,7 @@ from powers import Player_Status
 
 #asdfasdfasdfasdfdfasdfs
 server = ""
-port = 5556
+port = 5555
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -46,6 +46,10 @@ def threaded_client(conn, player):
         timer += clock.tick(60) / 1000
 
         try:
+            bomb_request = pickle.loads(conn.recv(30))
+
+            if bomb_request:
+                statuses[(player + 1) % 2].bombed = True
 
             data = pickle.loads(conn.recv(16500))
 
