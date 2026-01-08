@@ -52,6 +52,12 @@ def main_menu():
 
                     sound_played = True
 
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:  # Left mouse button
+                    if start_rect.collidepoint(event.pos):
+                        test.main()
+
+
             else:
                 start.fill((255, 255, 255))
 

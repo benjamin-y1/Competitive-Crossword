@@ -3,6 +3,7 @@ import pickle
 from player import Cell, Board
 from clues import Clue
 from network import Network
+import loading_screen
 
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
@@ -94,10 +95,19 @@ def you_win(my_status):
         win.blit(surface2, (1000, 50))
 
 def main():
-    run = True
-    clock = pygame.time.Clock()
+    global n
     n = Network()
     n.connect()
+
+    loading_screen.loading_screen(n)
+
+    game()
+
+def game():
+    global n
+
+    run = True
+    clock = pygame.time.Clock()
 
     clues_text = n.receive_board()
     print("Received clues")
@@ -215,4 +225,4 @@ def main():
 print("Thank you for playing!")
 print("Wowzers")
 
-main()
+# main()

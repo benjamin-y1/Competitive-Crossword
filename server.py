@@ -37,68 +37,71 @@ print("Waiting for a connection, Server Started")
 def threaded_client(conn, player):
     global timer, final_time, bomb_flag
 
-    conn.send(pickle.dumps(clues))
-    conn.send(pickle.dumps(boards[player]))
-    print("Sent Stuff")
+    conn.send(pickle.dumps(currentPlayer))
 
-    reply = ""
-    while True:
-        timer += clock.tick(60) / 1000
+    if currentPlayer == 2:
+        conn.send(pickle.dumps(clues))
+        conn.send(pickle.dumps(boards[player]))
+        print("Sent Stuff")
 
-        try:
-            bomb_request = pickle.loads(conn.recv(30))
+        reply = ""
+        while True:
+            timer += clock.tick(60) / 1000
 
-            if bomb_request:
-                statuses[(player + 1) % 2].bombed = True
+            try:
+                bomb_request = pickle.loads(conn.recv(30))
 
-            data = pickle.loads(conn.recv(16500))
+                if bomb_request:
+                    statuses[(player + 1) % 2].bombed = True
 
-            print("Received player board", data)
-            boards[player] = data
-            print("Assinged player board", data)
+                data = pickle.loads(conn.recv(16500))
 
-            if temp_check(boards[player]) and not statuses[player].time:
-                statuses[player].time = int(timer)
-            print("calculated final time")
+                print("Received player board", data)
+                boards[player] = data
+                print("Assinged player board", data)
 
-            if statuses[player].time:
-                print(f"your final time is {statuses[player].time}")
-                print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
-            print("Checked Final Time")
+                if temp_check(boards[player]) and not statuses[player].time:
+                    statuses[player].time = int(timer)
+                print("calculated final time")
 
-            if statuses[player].time:
-                statuses[(player + 1) % 2].bombed = True
-            print("Updated Statuses")
+                if statuses[player].time:
+                    print(f"your final time is {statuses[player].time}")
+                    print(f"or even better, it's {statuses[player].time // 60} min {statuses[player].time % 60} s")
+                print("Checked Final Time")
 
-            if int(timer) % 5 == 0:
-                statuses[player].free = True
+                if statuses[player].time:
+                    statuses[(player + 1) % 2].bombed = True
+                print("Updated Statuses")
 
-            if int(timer) % 5 == 1:
-                statuses[player].free = False
+                if int(timer) % 5 == 0:
+                    statuses[player].free = True
 
-            if not data:
-                print("Disconnected")
+                if int(timer) % 5 == 1:
+                    statuses[player].free = False
+
+                if not data:
+                    print("Disconnected")
+                    break
+                else:
+                    reply = boards[(player + 1) % 2]
+                    print("assigend", reply)
+
+                # print("Received: ", data)
+                # print("Sending: ", reply)
+
+                conn.sendall(pickle.dumps(timer))
+                conn.sendall(pickle.dumps(reply)) # op_board
+                conn.sendall(pickle.dumps(statuses[player])) # my status
+                print("Sent Info")
+
+                # if statuses[player].bombed:
+                #     statuses[player].bombed = False #set bombed status to false after flag has been sent to client
+
+            except:
                 break
-            else:
-                reply = boards[(player + 1) % 2]
-                print("assigend", reply)
 
-            # print("Received: ", data)
-            # print("Sending: ", reply)
-
-            conn.sendall(pickle.dumps(timer))
-            conn.sendall(pickle.dumps(reply)) # op_board
-            conn.sendall(pickle.dumps(statuses[player])) # my status
-            print("Sent Info")
-
-            # if statuses[player].bombed:
-            #     statuses[player].bombed = False #set bombed status to false after flag has been sent to client
-
-        except:
-            break
-
-    print("Lost Connection")
-    conn.close()
+        print("Lost Connection")
+        conn.close()
 
 currentPlayer = 0
 
