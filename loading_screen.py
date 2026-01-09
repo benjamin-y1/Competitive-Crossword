@@ -33,7 +33,9 @@ def loading_screen(n):
 
         dt = clock.tick(60) / 1000
 
-        x = n.receive_board
+        x = n.receive_number()
+
+        print(x)
 
         if x == 2:
             break

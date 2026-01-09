@@ -2,16 +2,22 @@ import socket
 from _thread import *
 from player import Board, Cell
 import pickle
+import http.server as server
 import random, os, puz
 import pygame
 from crossword import *
 from powers import Player_Status
 
-#asdfasdfasdfasdfdfasdfs
-server = ""
-port = 5555
-
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+class Handler(server.BaseHTTPRequestHandler):
+    def do_POST(self):
+
+        self.send_response(200)
+
+SERVER = ("", 5555)
+httpd = server.HTTPServer(SERVER, Handler)
+httpd.serve_forever()
 
 try:
 
