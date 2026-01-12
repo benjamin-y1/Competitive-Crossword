@@ -1,0 +1,112 @@
+import socket
+from _thread import *
+from player import Board, Cell
+import pickle
+import http.server as server
+import random, os, puz
+import pygame
+from crossword import *
+from powers import Player_Status
+import json
+
+HOST = "192.168.68.60"
+PORT = 9999
+
+boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
+statuses = [Player_Status(), Player_Status()]
+current_player = 0
+
+timer = 0
+
+class Handler(server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-type", "text/html")
+        self.end_headers()
+
+        self.wfile.write(bytes("<html><body><h1>HELLO WORLD!</h1></body></html>","utf-8"))
+
+    def do_POST(self):
+        global current_player
+
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length)
+
+            if self.path == "/state":
+                try:
+                    data = json.loads(post_data.decode('utf-8'))
+                    print("Received /state data:", data)
+
+                    player_id = data["id"]
+                    print("player_id:", player_id)
+
+                    boards[player_id].load_from_dict(data)
+                    body = boards[(player_id + 1) % 2].to_dict()
+                    status_data = statuses[player_id].load_to_dict()
+                    response_data = {"timer": timer} | body | status_data
+                    print(response_data)
+                    print("Sending /state response:", response_data)
+
+                except Exception as e:
+                    print("Error in /state:", e)
+                    response_data = {"error": str(e)}
+
+            elif self.path == "/join":
+                # /join does not require JSON from client
+                player_id = current_player
+                current_player += 1
+                response_data = {
+                    "id": player_id,
+                    "height": boards[player_id].height,
+                    "width": boards[player_id].width,
+                    "start_x": boards[player_id].start_x,
+                    "grid_access": boards[player_id].grid_access,
+                    "grid_numbers": boards[player_id].grid_numbers,
+                    "answer_access": boards[player_id].grid_answers,
+                    "locations": boards[player_id].locations,
+                    "op_height": boards[(player_id + 1) % 2].height,
+                    "op_width": boards[(player_id + 1) % 2].width,
+                    "op_start_x": boards[(player_id + 1) % 2].start_x,
+                    "op_grid_access": boards[(player_id + 1) % 2].grid_access,
+                    "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
+                    "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
+                    "op_locations": boards[(player_id + 1) % 2].locations,
+                    "clues" : clues
+                }
+            elif self.path == "/bomb_request":
+                data = json.loads(post_data.decode('utf-8'))
+                print("Received /state data:", data)
+
+                player_id = data["id"]
+
+                statuses[(player_id + 1) % 2].bombed = True
+                statuses[(player_id + 1) % 2].bomb_coord = data["bomb_coord"]
+
+            else:
+                response_data = {"error": "Unknown path"}
+
+            # Always return JSON
+            response = json.dumps(response_data).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+        except Exception as e:
+            print("Server error:", e)
+            response = json.dumps({"error": str(e)}).encode("utf-8")
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+server = server.HTTPServer((HOST, PORT), Handler)
+print("Server is running...")
+
+server.serve_forever()
+server.server_close()
+print("Server stopped...")
+

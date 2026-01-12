@@ -35,3 +35,19 @@ class Player_Status:
                 if board.grid_access[a][b] == "-" and board.cells[a][b].value != letter:
                     board.cells[a][b].value = letter
                     break
+
+    def load_to_dict(self):
+        return {"complete" : self.complete,
+                "time" : self.time,
+                "frozen" : self.frozen,
+                "bombed" : self.bombed,
+                "free" : self.free,
+                "bomb_coord" : self.bomb_coord}
+
+    def load_from_dict(self, data):
+        self.complete = data["complete"]
+        self.time = data["time"]
+        self.frozen = data["frozen"]
+        self.bombed = data["bombed"]
+        self.free = data["free"]
+        self.bomb_coord = data["bomb_coord"]

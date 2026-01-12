@@ -1,31 +1,28 @@
 import requests
 import pickle
+import json
 
 class Network:
     def __init__(self):
-        self.url = "http://localhost:5555"
+        self.url = "http://192.168.68.60:9999"
         self.player_id = None
 
     def connect(self):
-        r = requests.post(self.url + "/join")
-        self.player_id = r.json()["player"]
+        r = requests.post(self.url + "/join", None, timeout = 0.5)
+        try:
+            return r.json()
+        except Exception as e:
+            print("Failed to decode JSON:", r.text)
+            raise e
 
-    def send_state(self, board, bomb_request):
-        payload = {
-            "player": self.player_id,
-            "bomb": bomb_request,
-            "board": pickle.dumps(board).hex()
-        }
-        requests.post(self.url + "/update", json=payload)
+    def get_state(self, data):
+        r = requests.post(self.url + "/state", json = data, timeout = 0.5)
+        try:
+            return r.json()
+        except Exception as e:
+            print("Failed to decode JSON. Server returned:")
+            print(r.text)
+            raise e
 
-    def get_state(self):
-        r = requests.post(self.url + "/state", json={
-            "player": self.player_id
-        })
-        data = r.json()
-
-        return (
-            data["timer"],
-            pickle.loads(bytes.fromhex(data["op_board"])),
-            pickle.loads(bytes.fromhex(data["my_status"]))
-        )
+    def bomb_request(self, data):
+        r = requests.post(self.url + "/bomb_request", json = data, timeout = 0.5)

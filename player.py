@@ -66,13 +66,25 @@ class Cell:
         self.colour = blue
         self.draw(win, font, corner_font)
 
+    def to_dict(self):
+        return {
+            "value": self.value,
+            "colour": list(self.colour),
+            "current_cell": self.current_cell
+        }
+
+    def load_from_dict(self, data):
+        self.value = data["value"]
+        self.colour = tuple(data["colour"])
+        self.current_cell = data["current_cell"]
+
 class Board: #this is the object of a board
-    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
+    def __init__(self, height, width, start_x , grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
         self.cells = [[] for i in range(height)] #this is the collection of cells
         self.height = height #this is the number of cells vertically
         self.width = width #this is the number of cells horizontally
         self.start_x = start_x #this is the x coordinate of the top left cell
-        self.start_y = start_y #this is the y corridnate
+        self.start_y = 10 #this is the y corridnate
         self.grid_access = grid_access
         self.grid_numbers = grid_numbers
         self.grid_answers = grid_answers
@@ -596,3 +608,20 @@ class Board: #this is the object of a board
                     return [y, x]
                 else:
                     y -= 1
+
+    def to_dict(self):
+        return {
+            "cells": [
+                [cell.to_dict() for cell in row]
+                for row in self.cells
+            ]
+        }
+
+    def load_from_dict(self, data):
+        if "cells" not in data:
+            print("WARNING: no cells in update:", data)
+            return
+
+        for i in range(len(self.cells)):
+            for j in range(len(self.cells[i])):
+                self.cells[i][j].load_from_dict(data["cells"][i][j])
