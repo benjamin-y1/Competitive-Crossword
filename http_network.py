@@ -1,0 +1,25 @@
+import requests
+
+class Network:
+    def __init__(self):
+        self.url = "http://10.174.161.200:9999"
+
+    def connect(self):
+        r = requests.post(self.url + "/join", None)
+        try:
+            return r.json()
+        except Exception as e:
+            print("Failed to decode JSON:", r.text)
+            raise e
+
+    def get_state(self, data):
+        r = requests.post(self.url + "/state", json = data)
+        try:
+            return r.json()
+        except Exception as e:
+            print("Failed to decode JSON. Server returned:")
+            print(r.text)
+            raise e
+
+    def bomb_request(self, data):
+        r = requests.post(self.url + "/bomb_request", json = data)

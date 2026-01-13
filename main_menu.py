@@ -1,5 +1,4 @@
 import sys
-import test
 import pygame
 
 width = 2000

@@ -66,13 +66,25 @@ class Cell:
         self.colour = blue
         self.draw(win, font, corner_font)
 
+    def to_dict(self):
+        return {
+            "value": self.value,
+            "colour": list(self.colour),
+            "current_cell": self.current_cell
+        }
+
+    def load_from_dict(self, data):
+        self.value = data["value"]
+        self.colour = tuple(data["colour"])
+        self.current_cell = data["current_cell"]
+
 class Board: #this is the object of a board
-    def __init__(self, height, width, start_x ,start_y, grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
+    def __init__(self, height, width, start_x , grid_access, grid_numbers, grid_answers, locations): #the board is basically a list of cells
         self.cells = [[] for i in range(height)] #this is the collection of cells
         self.height = height #this is the number of cells vertically
         self.width = width #this is the number of cells horizontally
         self.start_x = start_x #this is the x coordinate of the top left cell
-        self.start_y = start_y #this is the y corridnate
+        self.start_y = 10 #this is the y corridnate
         self.grid_access = grid_access
         self.grid_numbers = grid_numbers
         self.grid_answers = grid_answers
@@ -205,11 +217,11 @@ class Board: #this is the object of a board
 
         pygame.display.update()
 
-    def press_tab(self, column, row, win, font, corner_font):
+    def press_tab(self, column, row, win, font, corner_font, shift): #set shift to true for shift tab keybind
         x = column
-        y = 0
+        y = row
 
-        if self.direction == "vertical":
+        if self.direction == "vertical": #find the first cell in the currently selected fill
             zy = row
 
             for z in range(100000):
@@ -220,26 +232,51 @@ class Board: #this is the object of a board
                 if self.grid_access[zy - z - 1][x] == ".":
                     y = zy - z
                     break
-        else:
-            y = row
+        elif shift:
+            zx = column
+
+            for z in range(100000):
+                if zx - z == 0:
+                    x = zx - z
+                    break
+
+                if self.grid_access[y][zx - z - 1] == ".":
+                    x = zx - z
+                    break
 
         flag = False
 
         for i in range(100000):
-            if x == self.width - 1:
-                if y == self.height - 1:
-                    x = 0
-                    y = 0
+            if shift:
+                if x == 0:
+                    if y == 0:
+                        x = self.width - 1
+                        y = self.height - 1
 
-                    if self.direction == "horizontal":
-                        self.direction = "vertical"
+                        if self.direction == "horizontal":
+                            self.direction = "vertical"
+                        else:
+                            self.direction = "horizontal"
                     else:
-                        self.direction = "horizontal"
+                        x = self.width - 1
+                        y -= 1
                 else:
-                    x = 0
-                    y += 1
+                    x -= 1
             else:
-                x += 1
+                if x == self.width - 1:
+                    if y == self.height - 1:
+                        x = 0
+                        y = 0
+
+                        if self.direction == "horizontal":
+                            self.direction = "vertical"
+                        else:
+                            self.direction = "horizontal"
+                    else:
+                        x = 0
+                        y += 1
+                else:
+                    x += 1
 
             if self.direction == "horizontal" and [y, x] in self.locations[0]:
                 for z in range(self.width - x):
@@ -327,7 +364,11 @@ class Board: #this is the object of a board
                     self.highlight(win, font, corner_font, row - 1, column)
 
         elif letter == "TAB" or letter == "RETURN":
-            self.press_tab(column, row, win, font, corner_font)
+            self.press_tab(column, row, win, font, corner_font, False)
+
+        elif letter == "SHIFT TAB":
+            self.press_tab(column, row, win, font, corner_font, True)
+            print("shift tab is getting pressed wowwowoeooeowoiwowowwow")
 
         elif letter == "SPACE":
             pass
@@ -596,3 +637,20 @@ class Board: #this is the object of a board
                     return [y, x]
                 else:
                     y -= 1
+
+    def to_dict(self):
+        return {
+            "cells": [
+                [cell.to_dict() for cell in row]
+                for row in self.cells
+            ]
+        }
+
+    def load_from_dict(self, data):
+        if "cells" not in data:
+            print("WARNING: no cells in update:", data)
+            return
+
+        for i in range(len(self.cells)):
+            for j in range(len(self.cells[i])):
+                self.cells[i][j].load_from_dict(data["cells"][i][j])

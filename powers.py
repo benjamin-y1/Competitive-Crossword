@@ -1,4 +1,3 @@
-from player import Cell
 import random
 
 class Player_Status:
@@ -8,7 +7,9 @@ class Player_Status:
         self.frozen = False
         self.bombed = False
         self.free = False
+        self.free_num = 0 #free_num is amount of free letters to give
         self.bomb_coord = [0, 0, 0, 0] #x1, y1, x2, y2
+        self.stage = 0
 
     def check_frozen(self):
         if self.frozen:
@@ -26,12 +27,31 @@ class Player_Status:
 
     def check_free(self, width, height, grid_answers, board):
         if self.free:
-            for x in range(100000):
-                a = random.randint(0, height - 1)
-                b = random.randint(0, width - 1)
+            for p in range(self.free_num):
+                for x in range(100000):
+                    a = random.randint(0, height - 1)
+                    b = random.randint(0, width - 1)
 
-                letter = grid_answers[a][b]
+                    letter = grid_answers[a][b]
 
-                if board.grid_access[a][b] == "-" and board.cells[a][b].value != letter:
-                    board.cells[a][b].value = letter
-                    break
+                    if board.grid_access[a][b] == "-" and board.cells[a][b].value != letter:
+                        board.cells[a][b].value = letter
+                        break
+
+            self.free = False
+
+    def load_to_dict(self):
+        return {"complete" : self.complete,
+                "time" : self.time,
+                "frozen" : self.frozen,
+                "bombed" : self.bombed,
+                "free" : self.free,
+                "bomb_coord" : self.bomb_coord}
+
+    def load_from_dict(self, data):
+        self.complete = data["complete"]
+        self.time = data["time"]
+        self.frozen = data["frozen"]
+        self.bombed = data["bombed"]
+        self.free = data["free"]
+        self.bomb_coord = data["bomb_coord"]
