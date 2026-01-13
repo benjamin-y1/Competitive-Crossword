@@ -13,6 +13,9 @@ boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, 
 statuses = [Player_Status(), Player_Status()]
 current_player = 0
 
+across_answers = [solution.get_string_for_clue(fill) for fill in numbering.across]
+across_numbering = numbering.across
+
 timer = 0
 start_time = 0
 
@@ -76,7 +79,9 @@ class Handler(server.BaseHTTPRequestHandler):
                     "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
                     "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
                     "op_locations": boards[(player_id + 1) % 2].locations,
-                    "clues" : clues
+                    "clues" : clues,
+                    "across_answers" : across_answers,
+                    "across_numbering" : across_numbering
                 }
             elif self.path == "/bomb_request":
                 data = json.loads(post_data.decode('utf-8'))

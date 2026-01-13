@@ -55,3 +55,9 @@ class Player_Status:
         self.bombed = data["bombed"]
         self.free = data["free"]
         self.bomb_coord = data["bomb_coord"]
+
+    def temp_check(self, board, across_answers, across_numbering, current_time):
+        grid_answers = ["".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len'])) for fill in across_numbering]
+
+        if self.time == None and across_answers == grid_answers:
+            self.time = current_time

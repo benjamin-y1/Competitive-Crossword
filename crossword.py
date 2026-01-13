@@ -74,30 +74,3 @@ def choose_crossword():
     print(clues)
 
     return p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution
-
-def temp_check(board, numbering, solution):
-    corrects = 0
-
-    for fill in numbering.across:
-        answer = solution.get_string_for_clue(fill)
-
-        grid_answer = "".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len']))
-
-        if answer == grid_answer:
-            # print(f"{answer} <---- wow right word")
-            corrects += 1
-
-    for fill in numbering.down:
-        answer = solution.get_string_for_clue(fill)
-
-        grid_answer = "".join(board.cells[fill['row'] + x][fill['col']].value for x in range(fill['len']))
-
-        if answer == grid_answer:
-            i = 1 #delete later
-            # print(f"{answer} <---- wow right word")
-
-    if corrects == len(numbering.across):
-        print("wow crossword done")
-        return True
-    else:
-        return False

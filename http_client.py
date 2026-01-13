@@ -1,8 +1,14 @@
+import os
+import ctypes
+
 import pygame
 from player import Board
 from clues import Clue
 from http_network import Network
-from powers import Player_Status
+from powers import *
+
+if os.name == "nt":
+    ctypes.windll.user32.SetProcessDPIAware()
 
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
@@ -10,7 +16,7 @@ cell_corner_font = pygame.font.SysFont("Arial", 15)
 
 player_id = None
 
-width = 1000
+width = 2000
 height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
@@ -83,7 +89,7 @@ def blit_timer(current_min, current_s):
 
 def you_win(my_status):
     timer_font = pygame.font.SysFont('Arial', 100)
-
+    print(my_status.time)
     try:
         if my_status.time > 0:
             win_text = ["you win", "your time:", f"{my_status.time // 60} min", f"{my_status.time % 60} s"]
@@ -153,6 +159,8 @@ def main():
     my_status = Player_Status()
 
     clues_text = data["clues"]
+    across_answers = data["across_answers"]
+    across_numbering = data["across_numbering"]
 
     run = True
     clock = pygame.time.Clock()
@@ -244,6 +252,7 @@ def main():
         last_time = current_time
 
         blit_timer(current_min, current_s)
+        my_status.temp_check(my_board, across_answers, across_numbering, current_time)
         you_win(my_status)
         draw_current_time_stage(my_status)
 
