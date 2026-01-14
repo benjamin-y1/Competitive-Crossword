@@ -1,20 +1,12 @@
-import os
-import ctypes
-
 import pygame
 from player import Board
 from clues import Clue
 from http_network import Network
 from powers import *
 
-if os.name == "nt":
-    ctypes.windll.user32.SetProcessDPIAware()
-
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
-
-player_id = None
 
 width = 2000
 height = 900
@@ -32,6 +24,8 @@ bomb_button.blit(bomb_text, (0, 0))
 win.blit(bomb_button, (345, 857))
 
 bomb_rect = bomb_button.get_rect(topleft = (345, 857))
+
+n = Network()
 
 def update(my_board, op_board, my_status):
     if not my_status.time:
@@ -142,17 +136,9 @@ def draw_new_time_stage(yes, my_status):
     else:
         win.fill((255, 255, 255), rect)
 
-def main():
-    global player_id
-
-    n = Network()
-
-    data = n.connect()
-
+def main(data, player_id):
     print(data)
     print("yes")
-
-    player_id = data["id"]
 
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
@@ -207,7 +193,6 @@ def main():
     stage_delay = 10 #delay only for blitting the text
 
     while run:
-        global bomb_request
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
         player = {"id" : player_id}
@@ -220,8 +205,7 @@ def main():
         op_board.load_from_dict(received_data)
 
         timer = received_data["timer"]
-
-        bomb_request = 0
+        print(timer)
 
         my_status.check_frozen()
         my_status.check_bombed(my_board)
@@ -332,7 +316,4 @@ def main():
 
         update(my_board, op_board, my_status)
 
-print("Thank you for playing!")
-print("Wowzers")
-
-main()
+# main()

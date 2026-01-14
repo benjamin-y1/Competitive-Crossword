@@ -11,7 +11,7 @@ win.fill((255, 255, 255))
 
 font = pygame.font.SysFont('Arial', 100)
 
-def loading_screen():
+def loading_screen(n, data):
     run = True
     clock = pygame.time.Clock()
 
@@ -32,6 +32,13 @@ def loading_screen():
     while run:
 
         dt = clock.tick(60) / 1000
+
+        temp = n.has_the_game_started_yet_question_mark(data)
+
+        if not temp:
+            pass
+        else:
+            return temp
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -63,4 +70,4 @@ def loading_screen():
 
         pygame.display.update()
 
-loading_screen()
+# loading_screen()

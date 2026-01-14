@@ -18,6 +18,7 @@ across_numbering = numbering.across
 
 timer = 0
 start_time = 0
+game_started_yet = 0
 
 class Handler(server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -28,7 +29,7 @@ class Handler(server.BaseHTTPRequestHandler):
         self.wfile.write(bytes("<html><body><h1>HELLO WORLD!</h1></body></html>","utf-8"))
 
     def do_POST(self):
-        global current_player, timer, start_time
+        global current_player, timer, start_time, game_started_yet
 
         try:
             content_length = int(self.headers.get('Content-Length', 0))
@@ -60,29 +61,13 @@ class Handler(server.BaseHTTPRequestHandler):
                 player_id = current_player
                 current_player += 1
 
-                if player_id == 0:
-                    start_time =time.time()
+                if current_player == 2:
+                    game_started_yet = True
 
                 response_data = {
-                    "id": player_id,
-                    "height": boards[player_id].height,
-                    "width": boards[player_id].width,
-                    "start_x": boards[player_id].start_x,
-                    "grid_access": boards[player_id].grid_access,
-                    "grid_numbers": boards[player_id].grid_numbers,
-                    "answer_access": boards[player_id].grid_answers,
-                    "locations": boards[player_id].locations,
-                    "op_height": boards[(player_id + 1) % 2].height,
-                    "op_width": boards[(player_id + 1) % 2].width,
-                    "op_start_x": boards[(player_id + 1) % 2].start_x,
-                    "op_grid_access": boards[(player_id + 1) % 2].grid_access,
-                    "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
-                    "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
-                    "op_locations": boards[(player_id + 1) % 2].locations,
-                    "clues" : clues,
-                    "across_answers" : across_answers,
-                    "across_numbering" : across_numbering
+                    "id": player_id
                 }
+
             elif self.path == "/bomb_request":
                 data = json.loads(post_data.decode('utf-8'))
                 print("Received /state data:", data)
@@ -91,6 +76,36 @@ class Handler(server.BaseHTTPRequestHandler):
 
                 statuses[(player_id + 1) % 2].bombed = True
                 statuses[(player_id + 1) % 2].bomb_coord = data["bomb_coord"]
+
+            elif self.path == "/has_the_game_started_yet_question_mark":
+                player_id = json.loads(post_data.decode('utf-8'))
+
+                if not game_started_yet:
+                    response_data = game_started_yet
+
+                else:
+                    if player_id == 0:
+                        start_time = time.time()
+
+                    response_data = {
+                        "height": boards[player_id].height,
+                        "width": boards[player_id].width,
+                        "start_x": boards[player_id].start_x,
+                        "grid_access": boards[player_id].grid_access,
+                        "grid_numbers": boards[player_id].grid_numbers,
+                        "answer_access": boards[player_id].grid_answers,
+                        "locations": boards[player_id].locations,
+                        "op_height": boards[(player_id + 1) % 2].height,
+                        "op_width": boards[(player_id + 1) % 2].width,
+                        "op_start_x": boards[(player_id + 1) % 2].start_x,
+                        "op_grid_access": boards[(player_id + 1) % 2].grid_access,
+                        "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
+                        "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
+                        "op_locations": boards[(player_id + 1) % 2].locations,
+                        "clues" : clues,
+                        "across_answers" : across_answers,
+                        "across_numbering" : across_numbering
+                    }
 
             else:
                 response_data = {"error": "Unknown path"}
@@ -118,4 +133,3 @@ print("Server is running...")
 server.serve_forever()
 server.server_close()
 print("Server stopped...")
-

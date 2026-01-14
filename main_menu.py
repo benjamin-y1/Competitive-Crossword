@@ -1,5 +1,7 @@
-import sys
-import pygame
+from http_client import *
+from loading_screen import *
+
+pygame.init()
 
 width = 2000
 height = 900
@@ -13,11 +15,21 @@ font = pygame.font.SysFont('Arial', 30)
 
 pygame.mixer.init()
 
-def main_menu():
+player_id = 0
+
+def main_menu(n):
+    global player_id
+
+    try:
+        logo = pygame.image.load('logo.jpg')
+        select_button = pygame.mixer.Sound("selection-sound.mp3")
+    except Exception as e:
+        print("ASSET LOAD ERROR:", e)
+        input("press enter to exit")
+        sys.exit()
+
     run = True
     clock = pygame.time.Clock()
-
-    logo = pygame.image.load('logo.jpg')
 
     win.blit(logo, (0, 0))
 
@@ -27,15 +39,13 @@ def main_menu():
     start.fill((255, 255, 255))
     start.blit(start_text, (0,0))
 
-    start_rect = start.get_rect(topleft=(win.get_width() / 2 - 280, 600))
+    start_rect = start.get_rect(topleft=(int(win.get_width() // 2 - 280), 600))
 
     win.blit(start, (win.get_width()/2 - 280, 600))
 
-    select_button = pygame.mixer.Sound("selection-sound.mp3")
     sound_played = False
 
     while run:
-
         clock.tick(60)
 
         for event in pygame.event.get():
@@ -44,25 +54,36 @@ def main_menu():
                 pygame.quit()
                 sys.exit()
 
-            if start_rect.collidepoint(pygame.mouse.get_pos()):
-                start.fill((167, 216, 255))
-                if not sound_played:
-                    select_button.play()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    if start_rect.collidepoint(event.pos):
+                        data = n.connect()
+                        if data:
+                            player_id = data["id"]
+                            return
 
-                    sound_played = True
+        if start_rect.collidepoint(pygame.mouse.get_pos()):
+            start.fill((167, 216, 255))
+            if not sound_played:
+                select_button.play()
 
-            else:
-                start.fill((255, 255, 255))
+                sound_played = True
 
-                sound_played = False
+        else:
+            start.fill((255, 255, 255))
 
-            start.blit(start_text, (0, 0))
-            win.blit(start, start_rect)
+            sound_played = False
 
-            pygame.display.update()
+        start.blit(start_text, (0, 0))
+        win.blit(start, start_rect)
 
         pygame.display.update()
 
-main_menu()
+n = Network()
 
+print("a")
+main_menu(n)
 
+data = loading_screen(n, player_id)
+
+main(data, player_id)
