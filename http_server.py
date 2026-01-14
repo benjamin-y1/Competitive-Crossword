@@ -4,6 +4,7 @@ from crossword import *
 from powers import Player_Status
 import json
 import time
+import random
 
 HOST = "0.0.0.0"
 PORT = 9999
@@ -38,19 +39,25 @@ class Handler(server.BaseHTTPRequestHandler):
             if self.path == "/state":
                 try:
                     data = json.loads(post_data.decode('utf-8'))
-                    print("Received /state data:", data)
+                    #print("Received /state data:", data)
 
                     player_id = data["id"]
-                    print("player_id:", player_id)
+                    #print("player_id:", player_id)
 
                     timer =int(time.time() - start_time)
 
                     boards[player_id].load_from_dict(data)
                     body = boards[(player_id + 1) % 2].to_dict()
+
                     status_data = statuses[player_id].load_to_dict()
+
+                    # 🔥 CONSUME ONE-SHOT SERVER EFFECTS
+                    statuses[player_id].bombed = False
+                    statuses[player_id].bomb_coord = [0, 0, 0, 0]
+
                     response_data = {"timer": timer} | body | status_data
                     print(response_data)
-                    print("Sending /state response:", response_data)
+                    #print("Sending /state response:", response_data)
 
                 except Exception as e:
                     print("Error in /state:", e)
@@ -70,7 +77,6 @@ class Handler(server.BaseHTTPRequestHandler):
 
             elif self.path == "/bomb_request":
                 data = json.loads(post_data.decode('utf-8'))
-                print("Received /state data:", data)
 
                 player_id = data["id"]
 
@@ -107,6 +113,7 @@ class Handler(server.BaseHTTPRequestHandler):
                         "across_numbering" : across_numbering
                     }
 
+                response_data = {"ok": True}
             else:
                 response_data = {"error": "Unknown path"}
 

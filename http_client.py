@@ -1,12 +1,20 @@
+import os
+import ctypes
+
 import pygame
 from player import Board
 from clues import Clue
 from http_network import Network
 from powers import *
 
+if os.name == "nt":
+    ctypes.windll.user32.SetProcessDPIAware()
+
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
 cell_corner_font = pygame.font.SysFont("Arial", 15)
+
+player_id = None
 
 width = 2000
 height = 900
@@ -106,7 +114,7 @@ def you_win(my_status):
             surface2.blit(text_surface2, (0, 0))
             win.blit(surface2, (1000, 50))
     except:
-        print("gigity goo")
+        pass
 
 def draw_current_time_stage(my_status):
     font = pygame.font.SysFont('Arial', 15)
@@ -205,7 +213,6 @@ def main(data, player_id):
         op_board.load_from_dict(received_data)
 
         timer = received_data["timer"]
-        print(timer)
 
         my_status.check_frozen()
         my_status.check_bombed(my_board)
@@ -292,7 +299,7 @@ def main(data, player_id):
                 if event.button == 1:
                     if bomb_rect.collidepoint(event.pos):
                         data = {"id" : player_id,
-                                "bomb_coord" : [0, 0, 0, 0]}
+                                "bomb_coord" : [0, 0, random.randint(0, 15), random.randint(0, 15)]}
 
                         n.bomb_request(data)
 
@@ -316,4 +323,7 @@ def main(data, player_id):
 
         update(my_board, op_board, my_status)
 
-# main()
+print("Thank you for playing!")
+print("Wowzers")
+
+#main()
