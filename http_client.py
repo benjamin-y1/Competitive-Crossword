@@ -1,6 +1,6 @@
 import os
 import ctypes
-
+import sys
 import pygame
 from player import Board
 from clues import Clue
@@ -9,6 +9,15 @@ from powers import *
 
 if os.name == "nt":
     ctypes.windll.user32.SetProcessDPIAware()
+
+pygame.mixer.init()
+
+try:
+    explosion_sound = pygame.mixer.Sound("roblox-rocket-explosion.mp3")
+except Exception as e:
+    print("ASSET LOAD ERROR:", e)
+    input("press enter to exit")
+    sys.exit()
 
 pygame.font.init()
 cell_font = pygame.font.SysFont('Arial', 27)
@@ -23,11 +32,11 @@ win.fill((255, 255, 255))
 
 bomb_request = 0
 
-bomb_text = start_text = cell_font.render("bomb", True, (255, 255, 255))
+# bomb_text = start_text = cell_font.render("bomb", True, (255, 255, 255))
 bomb_button = pygame.Surface((200, 500))
 bomb_button.fill((0, 0, 0))
 
-bomb_button.blit(bomb_text, (0, 0))
+# bomb_button.blit(bomb_text, (0, 0))
 
 win.blit(bomb_button, (345, 857))
 
@@ -299,6 +308,7 @@ def main(data, player_id):
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     if bomb_rect.collidepoint(event.pos):
+                        explosion_sound.play()
                         data = {"id" : player_id,
                                 "bomb_coord" : [0, 0, random.randint(0, 15), random.randint(0, 15)]}
 

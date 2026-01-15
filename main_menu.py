@@ -23,10 +23,13 @@ def main_menu(n):
     try:
         logo = pygame.image.load('logo.jpg')
         select_button = pygame.mixer.Sound("selection-sound.mp3")
+        pygame.mixer.music.load("main_menu_music.mp3")
     except Exception as e:
         print("ASSET LOAD ERROR:", e)
         input("press enter to exit")
         sys.exit()
+
+    pygame.mixer.music.play(-1)
 
     run = True
     clock = pygame.time.Clock()
