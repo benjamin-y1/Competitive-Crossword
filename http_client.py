@@ -82,12 +82,12 @@ def blit_timer(current_min, current_s):
         time_text = f"current time: {current_min}:{current_s}"
     text_surface = timer_font.render(time_text, True, (0, 0, 0))
 
-    surface = pygame.Surface((100, 20))
+    surface = pygame.Surface((120, 20))
     surface.fill((255, 255, 255))
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (100, 800))
+    win.blit(surface, (800, 800))
 
 def you_win(my_status):
     timer_font = pygame.font.SysFont('Arial', 100)
@@ -125,7 +125,7 @@ def draw_current_time_stage(my_status):
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (400, 800))
+    win.blit(surface, (1000, 800))
 
 def draw_new_time_stage(yes, my_status):
     rect = pygame.Rect(500, 800, 300, 20) #use this rect to overwrite the text after we want it gone
@@ -139,7 +139,7 @@ def draw_new_time_stage(yes, my_status):
 
         surface.blit(text_surface, (0, 0))
 
-        win.blit(surface, (500, 800))
+        win.blit(surface, (800, 850))
 
     else:
         win.fill((255, 255, 255), rect)
@@ -211,6 +211,7 @@ def main(data, player_id):
 
         received_data = n.get_state(data)
         op_board.load_from_dict(received_data)
+        my_status.load_from_dict(received_data)
 
         timer = received_data["timer"]
 
@@ -223,7 +224,7 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 300:
+            if int(timer) == 5:
                 my_status.stage = 1
                 my_status.free_num = 15
                 my_status.free = True
@@ -322,6 +323,8 @@ def main(data, player_id):
         current_clue = new_clue
 
         update(my_board, op_board, my_status)
+
+        win.blit(bomb_button, bomb_rect.topleft)
 
 print("Thank you for playing!")
 print("Wowzers")

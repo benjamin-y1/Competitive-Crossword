@@ -1,6 +1,6 @@
 import pygame
 pygame.font.init()
-font = pygame.font.SysFont('Arial', 15)
+font = pygame.font.SysFont('Arial', 13)
 
 class Clue:
     def __init__(self, background, text, colour, number, startx):

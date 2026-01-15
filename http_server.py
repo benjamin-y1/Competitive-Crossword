@@ -4,12 +4,13 @@ from crossword import *
 from powers import Player_Status
 import json
 import time
-import random
+from http.server import ThreadingHTTPServer
 
 HOST = "0.0.0.0"
 PORT = 9999
 
 p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
+
 boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
 statuses = [Player_Status(), Player_Status()]
 current_player = 0
@@ -44,7 +45,7 @@ class Handler(server.BaseHTTPRequestHandler):
                     player_id = data["id"]
                     #print("player_id:", player_id)
 
-                    timer =int(time.time() - start_time)
+                    timer = int(time.time() - start_time)
 
                     boards[player_id].load_from_dict(data)
                     body = boards[(player_id + 1) % 2].to_dict()
@@ -83,6 +84,8 @@ class Handler(server.BaseHTTPRequestHandler):
                 statuses[(player_id + 1) % 2].bombed = True
                 statuses[(player_id + 1) % 2].bomb_coord = data["bomb_coord"]
 
+                response_data = 0
+
             elif self.path == "/has_the_game_started_yet_question_mark":
                 player_id = json.loads(post_data.decode('utf-8'))
 
@@ -113,7 +116,6 @@ class Handler(server.BaseHTTPRequestHandler):
                         "across_numbering" : across_numbering
                     }
 
-                response_data = {"ok": True}
             else:
                 response_data = {"error": "Unknown path"}
 
@@ -134,7 +136,7 @@ class Handler(server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(response)
 
-server = server.HTTPServer((HOST, PORT), Handler)
+server = ThreadingHTTPServer((HOST, PORT), Handler)
 print("Server is running...")
 
 server.serve_forever()

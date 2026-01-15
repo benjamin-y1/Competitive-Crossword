@@ -46,6 +46,7 @@ def main_menu(n):
     sound_played = False
 
     while run:
+        print("That's so 🔥🔥🔥🔥🔥🔥🔥")
         clock.tick(60)
 
         for event in pygame.event.get():
@@ -58,6 +59,7 @@ def main_menu(n):
                 if event.button == 1:
                     if start_rect.collidepoint(event.pos):
                         data = n.connect()
+                        print("Received: ", data)
                         if data:
                             player_id = data["id"]
                             return
@@ -81,7 +83,6 @@ def main_menu(n):
 
 n = Network()
 
-print("a")
 main_menu(n)
 
 data = loading_screen(n, player_id)
