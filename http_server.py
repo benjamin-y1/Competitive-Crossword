@@ -10,7 +10,6 @@ HOST = "0.0.0.0"
 PORT = 9999
 
 p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
-
 boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
 statuses = [Player_Status(), Player_Status()]
 current_player = 0
@@ -44,6 +43,8 @@ class Handler(server.BaseHTTPRequestHandler):
 
                     player_id = data["id"]
                     #print("player_id:", player_id)
+                    print(statuses[(player_id + 1) % 2].bombed)
+                    print(statuses[player_id % 2].bombed)
 
                     timer = int(time.time() - start_time)
 
@@ -52,12 +53,10 @@ class Handler(server.BaseHTTPRequestHandler):
 
                     status_data = statuses[player_id].load_to_dict()
 
-                    # 🔥 CONSUME ONE-SHOT SERVER EFFECTS
                     statuses[player_id].bombed = False
-                    statuses[player_id].bomb_coord = [0, 0, 0, 0]
 
                     response_data = {"timer": timer} | body | status_data
-                    print(response_data)
+                    #print(response_data)
                     #print("Sending /state response:", response_data)
 
                 except Exception as e:
@@ -82,7 +81,6 @@ class Handler(server.BaseHTTPRequestHandler):
                 player_id = data["id"]
 
                 statuses[(player_id + 1) % 2].bombed = True
-                statuses[(player_id + 1) % 2].bomb_coord = data["bomb_coord"]
 
                 response_data = 0
 
@@ -115,7 +113,6 @@ class Handler(server.BaseHTTPRequestHandler):
                         "across_answers" : across_answers,
                         "across_numbering" : across_numbering
                     }
-
             else:
                 response_data = {"error": "Unknown path"}
 

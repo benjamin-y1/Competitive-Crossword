@@ -1,4 +1,5 @@
 import random
+import string
 
 class Player_Status:
     def __init__(self):
@@ -6,9 +7,9 @@ class Player_Status:
         self.time = None
         self.frozen = False
         self.bombed = False
+        self.bombs = 3
         self.free = False
         self.free_num = 0 #free_num is amount of free letters to give
-        self.bomb_coord = [0, 0, 0, 0] #x1, y1, x2, y2
         self.stage = 0
 
     def check_frozen(self):
@@ -19,19 +20,28 @@ class Player_Status:
         if not self.bombed:
             return
 
-        explosion = "AAAAAAAAAAAAAAAABBBBB" #change to random letters later
-        explosion_list = list(explosion)
+        explosion = "AAAAAAAAAAAAAAAA*****"
+
+        explosion_list = [random.choice(string.ascii_uppercase) if x == "A" else x for x in explosion]
         random.shuffle(explosion_list)
         explosion = "".join(explosion_list)
+        explosions = [explosion[:3], explosion[3:8], explosion[8:13], explosion[13:18], explosion[18:]]
+        print(f"💣 YOU ARE BOMBED {explosion} {explosions} {board.height} {board.width}")
 
-        print("💣 YOU ARE BOMBED")
+        bomb_i = random.randint(0, board.width - 5)
+        bomb_j = random.randint(0, board.height - 5)
 
-        x1, y1, x2, y2 = self.bomb_coord
+        for j in range(3):
+            if board.grid_access[bomb_i][bomb_j + j + 1] == "-" and explosions[0][j] != "*":
+                board.cells[bomb_i][bomb_j + j + 1].value = explosions[0][j]
 
-        for i in range(x1, x2 + 1):
-            for j in range(y1, y2 + 1):
-                if board.grid_access[i][j] == "-":
-                    board.cells[i][j].value = "X"
+            if board.grid_access[bomb_i + 4][bomb_j + j + 1] == "-" and explosions[4][j] != "*":
+                board.cells[bomb_i + 4][bomb_j + j + 1].value = explosions[4][j]
+
+        for i in range(3):
+            for j in range(5):
+                if board.grid_access[bomb_i + i + 1][bomb_j + j] == "-" and explosions[i + 1][j] != "*":
+                    board.cells[bomb_i + i + 1][bomb_j + j].value = explosions[i + 1][j]
 
         self.bombed = False
 
@@ -53,7 +63,6 @@ class Player_Status:
     def load_to_dict(self):
         return {
             "bombed": self.bombed,
-            "bomb_coord": self.bomb_coord,
             "frozen": self.frozen,
             "free": self.free,
             "free_num": self.free_num,
@@ -65,7 +74,6 @@ class Player_Status:
         self.time = data.get("time", self.time)
         self.frozen = data.get("frozen", False)
         self.bombed = data.get("bombed", False)
-        self.bomb_coord = data.get("bomb_coord", [0, 0, 0, 0])
         self.free = data.get("free", False)
         self.free_num = data.get("free_num", 0)
         self.stage = data.get("stage", self.stage)

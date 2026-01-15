@@ -32,26 +32,19 @@ win.fill((255, 255, 255))
 
 bomb_request = 0
 
-# bomb_text = start_text = cell_font.render("bomb", True, (255, 255, 255))
-bomb_button = pygame.Surface((200, 500))
-bomb_button.fill((0, 0, 0))
-
-# bomb_button.blit(bomb_text, (0, 0))
-
-win.blit(bomb_button, (345, 857))
-
-bomb_rect = bomb_button.get_rect(topleft = (345, 857))
+bomb_icon = pygame.image.load("bomb icon 2.png")
+bomb_rect = bomb_icon.get_rect(topleft=(100, 850))
 
 n = Network()
 
 def update(my_board, op_board, my_status):
     if not my_status.time:
         my_board.check_highlight(win, cell_font, cell_corner_font)
-        print("chekced hilighted", my_board)
+        #print("chekced hilighted", my_board)
         my_board.draw(win, cell_font, cell_corner_font)
-        print("updated board", my_board)
+        #print("updated board", my_board)
         op_board.draw(win, cell_font, cell_corner_font)
-        print("updated op board", op_board)
+        #print("updated op board", op_board)
 
     pygame.display.update()
 
@@ -100,7 +93,7 @@ def blit_timer(current_min, current_s):
 
 def you_win(my_status):
     timer_font = pygame.font.SysFont('Arial', 100)
-    print(my_status.time)
+
     try:
         if my_status.time > 0:
             win_text = ["you win", "your time:", f"{my_status.time // 60} min", f"{my_status.time % 60} s"]
@@ -152,6 +145,7 @@ def draw_new_time_stage(yes, my_status):
 
     else:
         win.fill((255, 255, 255), rect)
+
 
 def main(data, player_id):
     print(data)
@@ -216,7 +210,7 @@ def main(data, player_id):
         board_dict = my_board.to_dict()
 
         data = player | board_dict
-        print(data)
+        #print(data)
 
         received_data = n.get_state(data)
         op_board.load_from_dict(received_data)
@@ -233,7 +227,7 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 5:
+            if int(timer) == 300:
                 my_status.stage = 1
                 my_status.free_num = 15
                 my_status.free = True
@@ -308,9 +302,9 @@ def main(data, player_id):
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     if bomb_rect.collidepoint(event.pos):
-                        explosion_sound.play()
-                        data = {"id" : player_id,
-                                "bomb_coord" : [0, 0, random.randint(0, 15), random.randint(0, 15)]}
+                        data = {"id" : player_id}
+
+                        my_status.bombs -= 1
 
                         n.bomb_request(data)
 
@@ -328,13 +322,13 @@ def main(data, player_id):
         else:
             new_clue = highlight_clue(my_board, down_numbers, current_clue)
 
-        print(bomb_request)
+        #print(bomb_request)
 
         current_clue = new_clue
 
         update(my_board, op_board, my_status)
 
-        win.blit(bomb_button, bomb_rect.topleft)
+        win.blit(bomb_icon, bomb_rect)
 
 print("Thank you for playing!")
 print("Wowzers")
