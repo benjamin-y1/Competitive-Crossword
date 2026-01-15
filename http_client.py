@@ -148,7 +148,7 @@ def draw_new_time_stage(yes, my_status):
 
         surface.blit(text_surface, (0, 0))
 
-        win.blit(surface, (800, 850))
+        win.blit(surface, (800, 830))
 
     else:
         win.fill((255, 255, 255), rect)
