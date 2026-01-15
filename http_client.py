@@ -148,8 +148,7 @@ def draw_new_time_stage(yes, my_status):
 
 
 def main(data, player_id):
-    print(data)
-    print("yes")
+    win.fill((255, 255, 255))
 
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
@@ -303,6 +302,7 @@ def main(data, player_id):
                 if event.button == 1:
                     if bomb_rect.collidepoint(event.pos):
                         data = {"id" : player_id}
+                        explosion_sound.play()
 
                         my_status.bombs -= 1
 

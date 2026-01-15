@@ -33,6 +33,7 @@ class Handler(server.BaseHTTPRequestHandler):
         global current_player, timer, start_time, game_started_yet
 
         try:
+            print("Ball")
             content_length = int(self.headers.get('Content-Length', 0))
             post_data = self.rfile.read(content_length)
 
@@ -85,13 +86,18 @@ class Handler(server.BaseHTTPRequestHandler):
                 response_data = 0
 
             elif self.path == "/has_the_game_started_yet_question_mark":
+                print("what")
+
                 player_id = json.loads(post_data.decode('utf-8'))
+                print("Player id: ", player_id)
 
                 if not game_started_yet:
+                    print("Game hasn't started")
                     response_data = game_started_yet
 
                 else:
                     if player_id == 0:
+                        print("Game started")
                         start_time = time.time()
 
                     response_data = {
@@ -113,6 +119,7 @@ class Handler(server.BaseHTTPRequestHandler):
                         "across_answers" : across_answers,
                         "across_numbering" : across_numbering
                     }
+                    print("Assigned response_data in /has_the_game_started")
             else:
                 response_data = {"error": "Unknown path"}
 

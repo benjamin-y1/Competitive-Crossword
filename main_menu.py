@@ -65,6 +65,7 @@ def main_menu(n):
                         print("Received: ", data)
                         if data:
                             player_id = data["id"]
+                            print("Assigned id: ", player_id)
                             return
 
         if start_rect.collidepoint(pygame.mouse.get_pos()):
