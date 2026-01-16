@@ -44,8 +44,11 @@ class Handler(server.BaseHTTPRequestHandler):
 
                     player_id = data["id"]
                     #print("player_id:", player_id)
-                    print(statuses[(player_id + 1) % 2].bombed)
-                    print(statuses[player_id % 2].bombed)
+
+                    statuses[player_id].load_from_dict_server(data)
+
+                    print(statuses[(player_id + 1) % 2].free)
+                    print(statuses[player_id % 2].free)
 
                     timer = int(time.time() - start_time)
 
