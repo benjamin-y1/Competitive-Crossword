@@ -28,8 +28,6 @@ def choose_crossword():
         if clue['num']:
             grid_numbers[clue['row']][clue['col']] = clue['num']
 
-    print(grid_access)
-
     across_locations = []
     down_locations = []
 
@@ -45,32 +43,19 @@ def choose_crossword():
 
         down_locations.append(location)
 
-    print(across_locations)
-    print(down_locations)
-
     locations = [across_locations, down_locations]
-
-    print(locations)
 
     across_clues = []
     down_clues = []
 
     for clue in numbering.across:
-        answer = solution.get_string_for_clue(clue)
-
         clue_info = [clue['num'], clue['clue']]
-
         across_clues.append(clue_info)
 
     for clue in numbering.down:
-        answer = solution.get_string_for_clue(clue)
-
         clue_info = [clue['num'], clue['clue']]
-
         down_clues.append(clue_info)
 
     clues = [across_clues, down_clues]
-
-    print(clues)
 
     return p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution

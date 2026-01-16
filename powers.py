@@ -70,13 +70,19 @@ class Player_Status:
             "time": self.time
         }
 
-    def load_from_dict(self, data):
-        self.time = data.get("time", self.time)
-        self.frozen = data.get("frozen", False)
-        self.bombed = data.get("bombed", False)
-        self.free = data.get("free", False)
-        self.free_num = data.get("free_num", 0)
-        self.stage = data.get("stage", self.stage)
+    def load_from_dict_server(self, data):
+        self.time = data["time"]
+        self.free = data["free"]
+        self.free_num = data["free_num"]
+        self.stage = data["stage"]
+
+    def load_from_dict_client(self, data):
+        self.time = data["time"]
+        self.frozen = data["frozen"]
+        self.bombed = data["bombed"]
+        self.free = data["free"]
+        self.free_num = data["free_num"]
+        self.stage = data["stage"]
 
     def temp_check(self, board, across_answers, across_numbering, current_time):
         grid_answers = ["".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len'])) for fill in across_numbering]

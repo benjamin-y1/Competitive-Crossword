@@ -40,11 +40,8 @@ n = Network()
 def update(my_board, op_board, my_status):
     if not my_status.time:
         my_board.check_highlight(win, cell_font, cell_corner_font)
-        #print("chekced hilighted", my_board)
         my_board.draw(win, cell_font, cell_corner_font)
-        #print("updated board", my_board)
         op_board.draw(win, cell_font, cell_corner_font)
-        #print("updated op board", op_board)
 
     pygame.display.update()
 
@@ -130,7 +127,7 @@ def draw_current_time_stage(my_status):
     win.blit(surface, (1000, 800))
 
 def draw_new_time_stage(yes, my_status):
-    rect = pygame.Rect(500, 800, 300, 20) #use this rect to overwrite the text after we want it gone
+    rect = pygame.Rect(800, 830, 300, 20) #use this rect to overwrite the text after we want it gone
 
     if yes:
         font = pygame.font.SysFont('Arial', 15)
@@ -145,7 +142,6 @@ def draw_new_time_stage(yes, my_status):
 
     else:
         win.fill((255, 255, 255), rect)
-
 
 def main(data, player_id):
     print(data)
@@ -202,6 +198,7 @@ def main(data, player_id):
             "tab", "space", "backspace", "return", "up", "left", "right", "down", "left shift", "right shift"]
     current_stage = 0
     stage_delay = 10 #delay only for blitting the text
+    win_drawn = False
 
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
@@ -209,18 +206,17 @@ def main(data, player_id):
         player = {"id" : player_id}
         board_dict = my_board.to_dict()
 
-        data = player | board_dict
+        data = player | board_dict | my_status.load_to_dict()
         #print(data)
 
         received_data = n.get_state(data)
         op_board.load_from_dict(received_data)
-        my_status.load_from_dict(received_data)
+        my_status.load_from_dict_client(received_data)
 
         timer = received_data["timer"]
 
         my_status.check_frozen()
         my_status.check_bombed(my_board)
-        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board)
 
         current_time = int(timer)
         current_min = int(current_time // 60)
@@ -244,10 +240,18 @@ def main(data, player_id):
                 my_status.free_num = 5
                 my_status.free = True
 
+        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board)
+
         last_time = current_time
 
         blit_timer(current_min, current_s)
         my_status.temp_check(my_board, across_answers, across_numbering, current_time)
+
+        if my_status.time and not win_drawn:
+            my_board.draw(win, cell_font, cell_corner_font)
+            pygame.display.update()
+            win_drawn = True
+
         you_win(my_status)
         draw_current_time_stage(my_status)
 
@@ -258,7 +262,7 @@ def main(data, player_id):
             if stage_delay <= 0:
                 draw_new_time_stage(False, my_status)
                 current_stage = my_status.stage
-                stage_delay = 2
+                stage_delay = 10
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -303,7 +307,7 @@ def main(data, player_id):
                 if event.button == 1:
                     if bomb_rect.collidepoint(event.pos):
                         data = {"id" : player_id}
-
+                        explosion_sound.play()
                         my_status.bombs -= 1
 
                         n.bomb_request(data)
