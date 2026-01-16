@@ -49,7 +49,6 @@ def main_menu(n):
     sound_played = False
 
     while run:
-        print("That's so 🔥🔥🔥🔥🔥🔥🔥")
         clock.tick(60)
 
         for event in pygame.event.get():
@@ -62,10 +61,8 @@ def main_menu(n):
                 if event.button == 1:
                     if start_rect.collidepoint(event.pos):
                         data = n.connect()
-                        print("Received: ", data)
                         if data:
                             player_id = data["id"]
-                            print("Assigned id: ", player_id)
                             return
 
         if start_rect.collidepoint(pygame.mouse.get_pos()):

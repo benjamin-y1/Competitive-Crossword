@@ -5,6 +5,7 @@ from powers import Player_Status
 import json
 import time
 from http.server import ThreadingHTTPServer
+from threading import Lock
 
 HOST = "0.0.0.0"
 PORT = 9999
@@ -20,6 +21,7 @@ across_numbering = numbering.across
 timer = 0
 start_time = 0
 game_started_yet = 0
+game_lock = Lock()
 
 class Handler(server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -33,51 +35,58 @@ class Handler(server.BaseHTTPRequestHandler):
         global current_player, timer, start_time, game_started_yet
 
         try:
-            print("Ball")
             content_length = int(self.headers.get('Content-Length', 0))
-            post_data = self.rfile.read(content_length)
+            self.connection.settimeout(2)  # seconds
+
+
+            try:
+                post_data = self.rfile.read(content_length)
+            except TimeoutError:
+                self.send_error(408)
+                return
 
             if self.path == "/state":
                 try:
-                    data = json.loads(post_data.decode('utf-8'))
-                    #print("Received /state data:", data)
+                    with game_lock:
+                        data = json.loads(post_data.decode('utf-8'))
+                        #print("Received /state data:", data)
 
-                    player_id = data["id"]
-                    #print("player_id:", player_id)
+                        player_id = data["id"]
+                        #print("player_id:", player_id)
 
-                    statuses[player_id].load_from_dict_server(data)
+                        statuses[player_id].load_from_dict_server(data)
 
-                    print(statuses[(player_id + 1) % 2].free)
-                    print(statuses[player_id % 2].free)
+                        print(statuses[(player_id + 1) % 2].free)
+                        print(statuses[player_id % 2].free)
 
-                    timer = int(time.time() - start_time)
+                        timer = int(time.time() - start_time)
 
-                    boards[player_id].load_from_dict(data)
-                    body = boards[(player_id + 1) % 2].to_dict()
+                        boards[player_id].load_from_dict(data)
+                        body = boards[(player_id + 1) % 2].to_dict()
 
-                    status_data = statuses[player_id].load_to_dict()
+                        status_data = statuses[player_id].load_to_dict()
 
-                    statuses[player_id].bombed = False
+                        statuses[player_id].bombed = False
 
-                    response_data = {"timer": timer} | body | status_data
-                    #print(response_data)
-                    #print("Sending /state response:", response_data)
+                        response_data = {"timer": timer} | body | status_data
+                        #print(response_data)
+                        #print("Sending /state response:", response_data)
 
                 except Exception as e:
                     print("Error in /state:", e)
                     response_data = {"error": str(e)}
 
             elif self.path == "/join":
-                # /join does not require JSON from client
-                player_id = current_player
-                current_player += 1
+                with game_lock:
+                    player_id = current_player
+                    current_player += 1
 
-                if current_player == 2:
-                    game_started_yet = True
+                    if current_player == 2:
+                        game_started_yet = True
 
-                response_data = {
-                    "id": player_id
-                }
+                    response_data = {
+                        "id": player_id
+                    }
 
             elif self.path == "/bomb_request":
                 data = json.loads(post_data.decode('utf-8'))
@@ -89,40 +98,36 @@ class Handler(server.BaseHTTPRequestHandler):
                 response_data = 0
 
             elif self.path == "/has_the_game_started_yet_question_mark":
-                print("what")
+                with game_lock:
+                    player_id = json.loads(post_data.decode('utf-8'))
 
-                player_id = json.loads(post_data.decode('utf-8'))
-                print("Player id: ", player_id)
+                    if not game_started_yet:
+                        response_data = game_started_yet
 
-                if not game_started_yet:
-                    print("Game hasn't started")
-                    response_data = game_started_yet
+                    else:
+                        if player_id == 0:
+                            print("Game started")
+                            start_time = time.time()
 
-                else:
-                    if player_id == 0:
-                        print("Game started")
-                        start_time = time.time()
-
-                    response_data = {
-                        "height": boards[player_id].height,
-                        "width": boards[player_id].width,
-                        "start_x": boards[player_id].start_x,
-                        "grid_access": boards[player_id].grid_access,
-                        "grid_numbers": boards[player_id].grid_numbers,
-                        "answer_access": boards[player_id].grid_answers,
-                        "locations": boards[player_id].locations,
-                        "op_height": boards[(player_id + 1) % 2].height,
-                        "op_width": boards[(player_id + 1) % 2].width,
-                        "op_start_x": boards[(player_id + 1) % 2].start_x,
-                        "op_grid_access": boards[(player_id + 1) % 2].grid_access,
-                        "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
-                        "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
-                        "op_locations": boards[(player_id + 1) % 2].locations,
-                        "clues" : clues,
-                        "across_answers" : across_answers,
-                        "across_numbering" : across_numbering
-                    }
-                    print("Assigned response_data in /has_the_game_started")
+                        response_data = {
+                            "height": boards[player_id].height,
+                            "width": boards[player_id].width,
+                            "start_x": boards[player_id].start_x,
+                            "grid_access": boards[player_id].grid_access,
+                            "grid_numbers": boards[player_id].grid_numbers,
+                            "answer_access": boards[player_id].grid_answers,
+                            "locations": boards[player_id].locations,
+                            "op_height": boards[(player_id + 1) % 2].height,
+                            "op_width": boards[(player_id + 1) % 2].width,
+                            "op_start_x": boards[(player_id + 1) % 2].start_x,
+                            "op_grid_access": boards[(player_id + 1) % 2].grid_access,
+                            "op_grid_numbers": boards[(player_id + 1) % 2].grid_numbers,
+                            "op_answer_access": boards[(player_id + 1) % 2].grid_answers,
+                            "op_locations": boards[(player_id + 1) % 2].locations,
+                            "clues" : clues,
+                            "across_answers" : across_answers,
+                            "across_numbering" : across_numbering
+                        }
             else:
                 response_data = {"error": "Unknown path"}
 

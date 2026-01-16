@@ -18,6 +18,7 @@ class Clue:
     def add_line_break(self):
         width = self.width
         length = 0
+
         max_length = len(self.old_text)
 
         height = font.size(self.old_text)[1]
@@ -26,7 +27,7 @@ class Clue:
             if font.size(self.old_text)[0] < width:
                 break
 
-            while True:
+            for x in range(100000):
                 if width >= font.size(self.old_text[:length])[0]:
                     length += 1
 
@@ -39,11 +40,8 @@ class Clue:
                 break
 
             self.new_text += self.old_text[:index] + "\n"
-
             self.old_text = self.old_text[index + 1:]
-
             self.height += height
-
             length  = 0
 
         self.new_text += self.old_text
@@ -64,8 +62,6 @@ class Clue:
                 y += text_surface.get_height()
 
             win.blit(surface, (self.startx, self.starty))
-
-            return self.height
 
         except:
             print("Couldn't Draw Clue")
