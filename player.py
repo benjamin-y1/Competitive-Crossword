@@ -34,6 +34,24 @@ class Cell:
 
         win.blit(border, self.pos) #this blits the surface on to the screen
 
+    def op_draw(self, win, font, corner_font): #same thing as draw function except doesn't show letters
+        border = pygame.Surface((52, 52))
+        border.fill((72, 72, 72))
+
+        surface = pygame.Surface((50, 50))
+        surface.fill(self.colour)
+
+        text_surface = font.render("X" if self.value else "", True, (0, 0, 0))
+        surface.blit(text_surface, (14, 23))
+
+        if self.number:
+            text_surface = corner_font.render(str(self.number), True, (0, 0, 0))
+            surface.blit(text_surface, (2, 0))
+
+        border.blit(surface, (1, 1))
+
+        win.blit(border, self.pos)
+
     def check_if_highlighted(self, board, y, x): #this function checks to see if the cell has been clicked on or not
         rect = pygame.Rect(self.pos[0], self.pos[1], 50, 50) #this creats a temporary rect, it is very important that the rect has to be temp
 
@@ -109,6 +127,11 @@ class Board: #this is the object of a board
         for lines in range(self.height):
             for cells in range(self.width):
                 self.cells[lines][cells].draw(win, font, corner_font)
+
+    def op_draw(self, win, font, corner_font):
+        for lines in range(self.height):
+            for cells in range(self.width):
+                self.cells[lines][cells].op_draw(win, font, corner_font)
 
     def whiten(self, win, font, corner_font): #this makes the board white
         for i in range(len(self.cells)):

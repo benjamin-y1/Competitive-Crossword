@@ -52,7 +52,7 @@ def update(my_board, op_board, my_status):
             my_board.check_highlight(win, cell_font, cell_corner_font)
 
         my_board.draw(win, cell_font, cell_corner_font)
-        op_board.draw(win, cell_font, cell_corner_font)
+        op_board.op_draw(win, cell_font, cell_corner_font)
 
 def update_frozen():
     global ice_layer
@@ -284,9 +284,9 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 5:
+            if int(timer) == 300:
                 my_status.stage = 1
-                my_status.free_num = 200
+                my_status.free_num = 15
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
