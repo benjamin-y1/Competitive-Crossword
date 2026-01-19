@@ -36,6 +36,7 @@ ice_layer.fill((180, 225, 255, 80))
 
 bomb_request = 0
 ice_request = 0
+win_time_request = 0
 
 bomb_icon = pygame.image.load("bomb icon 2.png")
 bomb_rect = bomb_icon.get_rect(topleft=(100, 850))
@@ -268,11 +269,13 @@ def main(data, player_id):
         board_dict = my_board.to_dict()
 
         data = player | board_dict | my_status.load_to_dict()
-        #print(data)
 
         received_data = n.get_state(data)
         op_board.load_from_dict(received_data)
         my_status.load_from_dict_client(received_data)
+
+        if received_data.get("opponent_time", 0) > 0:
+            my_status.time = -1
 
         timer = received_data["timer"]
 
@@ -284,9 +287,9 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 300:
+            if int(timer) == 3:
                 my_status.stage = 1
-                my_status.free_num = 15
+                my_status.free_num = 184
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
@@ -305,7 +308,9 @@ def main(data, player_id):
 
         last_time = current_time
 
-        my_status.temp_check(my_board, across_answers, across_numbering, current_time)
+        if my_status.temp_check(my_board, across_answers, across_numbering, current_time):
+            data = {"id": player_id}
+            n.win_time_request(data)
 
         if freeze_delay != 10:
             freeze_delay -= dt

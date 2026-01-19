@@ -77,7 +77,7 @@ class Handler(server.BaseHTTPRequestHandler):
                         statuses[player_id].frozen = False
                         statuses[player_id].bombed = False
 
-                        response_data = {"timer": timer} | body | status_data
+                        response_data = {"timer": timer, "opponent_time": statuses[(player_id + 1) % 2].time} | body | status_data
                         #print(response_data)
                         #print("Sending /state response:", response_data)
 
@@ -112,6 +112,15 @@ class Handler(server.BaseHTTPRequestHandler):
                 player_id = data["id"]
 
                 statuses[(player_id + 1) % 2].frozen = True
+
+                response_data = 0
+
+            elif self.path == "/win_time_request":
+                data = json.loads(post_data.decode('utf-8'))
+
+                player_id = data["id"]
+
+                statuses[(player_id + 1) % 2].time = -1
 
                 response_data = 0
 

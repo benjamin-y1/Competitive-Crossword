@@ -27,6 +27,9 @@ class Network:
     def ice_request(self, data):
         r = requests.post(self.url + "/ice_request", json = data)
 
+    def win_time_request(self, data):
+        r = requests.post(self.url + "/win_time_request", json = data)
+
     def has_the_game_started_yet_question_mark(self, data):
         r = requests.post(self.url + "/has_the_game_started_yet_question_mark", json = data)
         try:

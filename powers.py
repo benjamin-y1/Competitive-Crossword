@@ -4,7 +4,7 @@ import string
 class Player_Status:
     def __init__(self):
         self.complete = False
-        self.time = None
+        self.time = 0
         self.frozen = False
         self.bombed = False
         self.bombs = 3
@@ -99,5 +99,9 @@ class Player_Status:
     def temp_check(self, board, across_answers, across_numbering, current_time):
         grid_answers = ["".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len'])) for fill in across_numbering]
 
-        if self.time is None and across_answers == grid_answers:
+        if self.time == 0 and across_answers == grid_answers:
             self.time = current_time
+
+            return True
+
+        return False
