@@ -2,7 +2,7 @@ import requests
 
 class Network:
     def __init__(self):
-        self.url = "http://10.174.161.200:9999"
+        self.url = "http://10.174.163.243:9999"
 
     def connect(self):
         r = requests.post(self.url + "/join", None)
@@ -38,3 +38,6 @@ class Network:
             print("Failed to decode JSON. Server returned:")
             print(r.text)
             raise e
+
+    def end_game(self):
+        r = requests.post(self.url + "/end_game")

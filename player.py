@@ -362,7 +362,6 @@ class Board: #this is the object of a board
 
         elif letter == "SHIFT TAB":
             self.press_tab(column, row, win, font, corner_font, True)
-            print("shift tab is getting pressed wowwowoeooeowoiwowowwow")
 
         elif letter == "SPACE": #not sure why the space keybind behaves the way it does, but we replicate it anyway
             x, y = self.find_current_clue(column, row, False)

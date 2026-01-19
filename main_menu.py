@@ -82,10 +82,11 @@ def main_menu(n):
 
         pygame.display.update()
 
-n = Network()
+while 1:
+    n = Network()
+    main_menu(n)
 
-main_menu(n)
+    data = loading_screen(n, player_id)
 
-data = loading_screen(n, player_id)
-
-main(data, player_id)
+    main(data, player_id)
+    player_id = None

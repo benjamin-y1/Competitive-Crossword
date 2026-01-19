@@ -41,7 +41,7 @@ class Handler(server.BaseHTTPRequestHandler):
         self.wfile.write(bytes("<html><body><h1>HELLO WORLD!</h1></body></html>","utf-8"))
 
     def do_POST(self):
-        global current_player, timer, start_time, game_started_yet
+        global current_player, timer, start_time, game_started_yet, p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution
 
         try:
             content_length = int(self.headers.get('Content-Length', 0))
@@ -135,7 +135,6 @@ class Handler(server.BaseHTTPRequestHandler):
 
                     else:
                         if player_id == 0:
-                            print("Game started")
                             start_time = time.time()
 
                         response_data = {
@@ -157,6 +156,19 @@ class Handler(server.BaseHTTPRequestHandler):
                             "across_answers" : across_answers,
                             "across_numbering" : across_numbering
                         }
+            elif self.path == "/end_game":
+                if current_player == 2:
+                    current_player = 0
+                    response_data = 0
+                    game_started_yet = False
+
+                    p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
+                    while 1:
+                        p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
+
+                        if p.width == 15 and p.height == 15:
+                            break
+
             else:
                 response_data = {"error": "Unknown path"}
 

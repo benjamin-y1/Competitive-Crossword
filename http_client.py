@@ -204,9 +204,6 @@ def main(data, player_id):
     win.fill((255, 255, 255))
     global bomb_icon, bomb_rect
 
-    print(data)
-    print("yes")
-
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
     my_status = Player_Status()
@@ -287,9 +284,9 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 3:
+            if int(timer) == 5:
                 my_status.stage = 1
-                my_status.free_num = 184
+                my_status.free_num = 200
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
@@ -389,6 +386,13 @@ def main(data, player_id):
                             freeze_delay -= dt
 
                             n.ice_request(data)
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    if my_status.time:
+                        win.fill((255, 255, 255))
+                        n.end_game()
+                        return
 
         pressed_keys = pygame.key.get_pressed()  # this part must be outside the for event in pygame.event.get() loop
 
