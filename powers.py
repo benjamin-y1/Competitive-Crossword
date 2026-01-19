@@ -8,13 +8,23 @@ class Player_Status:
         self.frozen = False
         self.bombed = False
         self.bombs = 3
+        self.freezes = 3
         self.free = False
         self.free_num = 0 #free_num is amount of free letters to give
         self.stage = 0
 
-    def check_frozen(self):
+    def check_frozen(self, frozen_delay, dt, ice_sound):
         if self.frozen:
-            print("i am frozen")
+            if frozen_delay == 10:
+                ice_sound.play()
+
+            frozen_delay -= dt
+
+        if frozen_delay <= 0:
+            self.frozen = False
+            frozen_delay = 10
+
+        return frozen_delay
 
     def check_bombed(self, board):
         if not self.bombed:
@@ -26,7 +36,6 @@ class Player_Status:
         random.shuffle(explosion_list)
         explosion = "".join(explosion_list)
         explosions = [explosion[:3], explosion[3:8], explosion[8:13], explosion[13:18], explosion[18:]]
-        print(f"💣 YOU ARE BOMBED {explosion} {explosions} {board.height} {board.width}")
 
         bomb_i = random.randint(0, board.width - 5)
         bomb_j = random.randint(0, board.height - 5)
@@ -78,7 +87,10 @@ class Player_Status:
 
     def load_from_dict_client(self, data):
         self.time = data["time"]
-        self.frozen = data["frozen"]
+
+        if data["frozen"] and not self.frozen:
+            self.frozen = True
+
         self.bombed = data["bombed"]
         self.free = data["free"]
         self.free_num = data["free_num"]

@@ -34,7 +34,7 @@ class Cell:
 
         win.blit(border, self.pos) #this blits the surface on to the screen
 
-    def check_if_highlighted(self): #this function checks to see if the cell has been clicked on or not
+    def check_if_highlighted(self, board, y, x): #this function checks to see if the cell has been clicked on or not
         rect = pygame.Rect(self.pos[0], self.pos[1], 50, 50) #this creats a temporary rect, it is very important that the rect has to be temp
 
         if pygame.mouse.get_pressed()[0]:
@@ -47,17 +47,21 @@ class Cell:
             self.mousedown = False
             return False
 
-        if rect.collidepoint(pygame.mouse.get_pos()) and self.num_clicks == 0: #this code right here is a little buggy, it just returns the number of times the cell has been clicked
-            self.num_clicks = 1
-            return 1
+        if rect.collidepoint(pygame.mouse.get_pos()): #this checks for double-clicking
+            if board.last_clicked_cell != (y, x): #keep track of how many times the current cell has been clicked and reset previous ones
+                if board.last_clicked_cell:
+                    last_row, last_col = board.last_clicked_cell
+                    board.cells[last_row][last_col].num_clicks = 0
 
-        elif rect.collidepoint(pygame.mouse.get_pos()) and self.num_clicks == 1:
-            self.num_clicks = 2
-            return 2
+                board.last_clicked_cell = (y, x)
+                board.current_clue = [0, 0]
 
-        elif rect.collidepoint(pygame.mouse.get_pos()) and self.num_clicks == 2:
-            self.num_clicks = 1
-            return 1
+            if self.num_clicks == 0: #don't change direction on first click
+                self.num_clicks = 1
+                return 1
+            else:
+                self.num_clicks = 2 #change direction on subsequent clicks
+                return 2
 
         return False
 
@@ -90,7 +94,9 @@ class Board: #this is the object of a board
         self.grid_answers = grid_answers
         self.direction = "horizontal" #this is the direction of typing
         self.locations = locations
-        self.current_cell = [0, 0]
+        self.current_cell = [0, 0] #used for backspace keybind
+        self.last_clicked_cell = None
+        self.current_clue = [0, 0] #first number 0 or 1 for horizontal or vertical, second number is clue number
 
         for i in range(self.height): #this creates the list of cells
             for j in range(self.width):
@@ -168,7 +174,7 @@ class Board: #this is the object of a board
                 if self.grid_access[i][j] != "-":
                     continue
 
-                temp = self.cells[i][j].check_if_highlighted() #this is the cell that is being highlighted
+                temp = self.cells[i][j].check_if_highlighted(self, self.current_cell[0], self.current_cell[1]) #this is the cell that is being highlighted
 
                 if temp == 2: #this will swap the direction of the typing if needed
                     if self.direction == "horizontal":
@@ -217,7 +223,7 @@ class Board: #this is the object of a board
 
         pygame.display.update()
 
-    def press_tab(self, column, row, win, font, corner_font, shift): #set shift to true for shift tab keybind
+    def find_current_clue(self, column, row, shift): #set shift to true for shift tab keybind
         x = column
         y = row
 
@@ -243,6 +249,22 @@ class Board: #this is the object of a board
                 if self.grid_access[y][zx - z - 1] == ".":
                     x = zx - z
                     break
+        elif self.direction == "horizontal":
+            zx = column
+
+            for z in range(100000):
+                if zx - z == 0:
+                    x = zx - z
+                    break
+
+                if self.grid_access[y][zx - z - 1] == ".":
+                    x = zx - z
+                    break
+
+        return x, y
+
+    def press_tab(self, column, row, win, font, corner_font, shift):
+        x, y = self.find_current_clue(column, row, shift)
 
         flag = False
 
@@ -311,57 +333,29 @@ class Board: #this is the object of a board
         self.highlight_line_blue(y, x, win, font, corner_font)
 
     def move_to_the_next(self, column, row, win, font, corner_font, letter):
-        print(letter)
         if letter == "BACKSPACE":
+            x, y = self.find_current_clue(column, row, False)
 
-            if column != (self.width - 1) and row != (self.height - 1):
-                print(column, row, self.width - 1, self.height - 1)
-                if self.grid_access[row][column + 1] == "." and self.direction == "horizontal" and self.cells[row][column].value != "":
-                    self.cells[row][column].value = ""
-                elif self.grid_access[row][column - 1] == "." and self.direction == "horizontal":
-                    self.cells[row][column].value = ""
-
-                elif self.grid_access[row + 1][column] == "." and self.direction == "vertical" and self.cells[row][column].value != "":
-                    self.cells[row][column].value = ""
-                elif self.grid_access[row - 1][column] == "." and self.direction == "vertical":
-                    self.cells[row][column].value = ""
-
-                elif self.direction == "horizontal":
-                    self.cells[row][column - 1].value = ""
-
-                    if column != 0:
+            #delete the currently highlighted cell in certain scenarios
+            if (self.current_clue != [y, x] or (self.direction == "horizontal" and column == self.width - 1) or (self.direction == "vertical" and row == self.height - 1)) and self.cells[row][column].value != "":
+                self.cells[row][column].value = ""
+                self.current_clue = [y, x]
+            else: #delete the previous cell in other scenarios
+                if self.direction == "horizontal":
+                    if column == 0 or self.grid_access[row][column - 1] == ".":
+                        pass
+                    else:
+                        self.cells[row][column - 1].value = ""
                         self.cells[row][column].highlight_line(win, font, corner_font)
-
                         self.highlight(win, font, corner_font, row, column - 1)
 
-                elif self.direction == "vertical":
-                    self.cells[row - 1][column].value = ""
-                    if row != 0:
+                if self.direction == "vertical":
+                    if row == 0 or self.grid_access[row - 1][column] == ".":
+                        pass
+                    else:
+                        self.cells[row - 1][column].value = ""
                         self.cells[row][column].highlight_line(win, font, corner_font)
-
                         self.highlight(win, font, corner_font, row - 1, column)
-
-            elif column == self.width - 1 and self.direction == "horizontal" and self.cells[row][column].value != "":
-                self.cells[row][column].value = ""
-
-            elif row == self.height - 1 and self.direction == "vertical" and self.cells[row][column].value != "":
-                self.cells[row][column].value = ""
-
-            elif self.direction == "horizontal":
-                self.cells[row][column - 1].value = ""
-
-                if column != 0:
-                    self.cells[row][column].highlight_line(win, font, corner_font)
-
-                    self.highlight(win, font, corner_font, row, column - 1)
-
-            elif self.direction == "vertical":
-                self.cells[row - 1][column].value = ""
-
-                if row != 0:
-                    self.cells[row][column].highlight_line(win, font, corner_font)
-
-                    self.highlight(win, font, corner_font, row - 1, column)
 
         elif letter == "TAB" or letter == "RETURN":
             self.press_tab(column, row, win, font, corner_font, False)
@@ -370,8 +364,69 @@ class Board: #this is the object of a board
             self.press_tab(column, row, win, font, corner_font, True)
             print("shift tab is getting pressed wowwowoeooeowoiwowowwow")
 
-        elif letter == "SPACE":
-            pass
+        elif letter == "SPACE": #not sure why the space keybind behaves the way it does, but we replicate it anyway
+            x, y = self.find_current_clue(column, row, False)
+
+            if self.cells[row][column].value == "": #if the current cell is empty, move to the next empty one
+                found_cell_flag = False
+                empty_cells = []
+
+                if self.direction == "horizontal":
+                    for z in range(self.width - x):
+                        if self.grid_access[y][x + z] == ".":
+                            break
+
+                        if self.cells[y][x + z].value == "":
+                            empty_cells.append(x + z)
+
+                    if len(empty_cells):
+                        for z in empty_cells:
+                            if z > column:
+                                self.cells[row][column].highlight_line(win, font, corner_font)
+                                self.highlight(win, font, corner_font, row, z)
+
+                                found_cell_flag = True
+                                break
+
+                        if not found_cell_flag:
+                            self.cells[row][column].highlight_line(win, font, corner_font)
+                            self.highlight(win, font, corner_font, row, empty_cells[0])
+
+                if self.direction == "vertical":
+                    for z in range(self.height - y):
+                        if self.grid_access[y + z][x] == ".":
+                            break
+
+                        if self.cells[y + z][x].value == "":
+                            empty_cells.append(y + z)
+
+                    if len(empty_cells):
+                        for z in empty_cells:
+                            if z > row:
+                                self.cells[row][column].highlight_line(win, font, corner_font)
+                                self.highlight(win, font, corner_font, z, column)
+
+                                found_cell_flag = True
+                                break
+
+                        if not found_cell_flag:
+                            self.cells[row][column].highlight_line(win, font, corner_font)
+                            self.highlight(win, font, corner_font, empty_cells[0], column)
+            else: #if the current cell is not empty, delete it and move to the very next cell
+                self.cells[row][column].value = ""
+                self.cells[row][column].num_clicks = 0 #this needs to be here for one extremely specific bug case and idk why
+                self.cells[row][column].highlight_line(win, font, corner_font)
+
+                if self.direction == "horizontal":
+                    if column + 1 == self.width or self.grid_access[row][column + 1] == ".":
+                        self.highlight(win, font, corner_font, y, x)
+                    else:
+                        self.highlight(win, font, corner_font, row, column + 1)
+                else:
+                    if row + 1 == self.height or self.grid_access[row + 1][column] == ".":
+                        self.highlight(win, font, corner_font, y, x)
+                    else:
+                        self.highlight(win, font, corner_font, row + 1, column)
 
         elif letter == "UP":
             if self.direction == "horizontal":
@@ -546,80 +601,68 @@ class Board: #this is the object of a board
 
                             break
 
-        else:
-            self.cells[row][column].value = letter
+        else: #enter the letter the player typed
+            x, y = self.find_current_clue(column, row, False)
+            found_cell_flag = False
+            empty_cells = []
 
-            # if self.grid_access[row][column + 1] == "-" and self.direction == "horizontal":
-            #     self.cells[row][column].highlight_line(win, font, corner_font)
-            # elif self.grid_access[row + 1][column] == "-" and self.direction == "vertical":
-            #     self.cells[row][column].highlight_line(win, font, corner_font)
-
-
-
+            #skip to the next empty cell in the fill if there are any, else move to the next cell until you reach the end of the fill
             if self.direction == "horizontal":
-                if column + 1 != self.width:
-                    if self.grid_access[row][column + 1] == "-":
-                        self.highlight(win, font, corner_font, row, column + 1)
-                        self.cells[row][column].highlight_line(win, font, corner_font)
+                for z in range(self.width - x):
+                    if self.grid_access[y][x + z] == ".":
+                        break
 
-                    elif self.grid_access[row][column + 1] == ".":
-                    # for i in range(len(self.cells[row])):
-                    #     if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
-                    #         self.cells[row][column].highlight_line(win, font, corner_font)
-                    #         self.highlight(win, font, corner_font, row, i)
-                    #     break
-                        empty = (-1, -1)
-                        for i in range(0, column)[::-1]:
-                            if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
-                                empty = (row, i)
-                            if self.grid_access[row][i - 1] == "." or i == 0:
-                                break
-                        if empty != (-1, -1):
+                    if self.cells[y][x + z].value == "":
+                        empty_cells.append(x + z)
+
+                self.cells[row][column].value = letter
+
+                if len(empty_cells) > 1:
+                    for z in empty_cells:
+                        if z > column:
                             self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.highlight(win, font, corner_font, empty[0], empty[1])
+                            self.highlight(win, font, corner_font, row, z)
 
-                else:
-                    empty = (-1, -1)
-                    for i in range(0, column)[::-1]:
-                        if self.cells[row][i].value == "" and self.grid_access[row][i] == "-":
-                            empty = (row, i)
-                        if self.grid_access[row][i - 1] == "." or i == 0:
+                            found_cell_flag = True
                             break
-                    if empty != (-1, -1):
-                        self.cells[row][column].highlight_line(win, font, corner_font)
-                        self.highlight(win, font, corner_font,empty[0], empty[1])
 
-            elif self.direction == "vertical":
-                if row + 1 != self.height:
-                    if self.grid_access[row + 1][column] == "-":
-                        self.highlight(win, font, corner_font, row + 1, column)
+                    if not found_cell_flag:
                         self.cells[row][column].highlight_line(win, font, corner_font)
+                        self.highlight(win, font, corner_font, row, empty_cells[0])
+                elif len(empty_cells) == 1 or column + 1 == self.width or self.grid_access[row][column + 1] == ".":
+                    pass #stay still if you fill in the final remaining cell in the clue
+                else:
+                    self.cells[row][column].highlight_line(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row, column + 1)
 
-                    elif self.grid_access[row + 1][column] == "." or row + 1 == self.height:
-                        # for i in range(len(self.cells)):
-                        #     if self.cells[i][column].value == "" and self.grid_access[i][column] == "-":
-                        #         self.cells[row][column].highlight_line(win, font, corner_font)
-                        #         self.highlight(win, font, corner_font, i, column)
-                        #     break
-                        empty = (-1, -1)
-                        for i in range(0, row)[::-1]:
-                            if self.cells[i][column].value == "" and self.grid_access[row][i] == "-":
-                                empty = (i, column)
-                            if self.grid_access[i - 1][column] == "." or i == 0:
-                                break
-                        if empty != (-1, -1):
+            if self.direction == "vertical":
+                for z in range(self.height - y):
+                    if self.grid_access[y + z][x] == ".":
+                        break
+                    else:
+                        if self.cells[y + z][x].value == "":
+                            empty_cells.append(y + z)
+
+                self.cells[row][column].value = letter
+
+                if len(empty_cells) > 1:
+                    for z in empty_cells:
+                        if z > row:
                             self.cells[row][column].highlight_line(win, font, corner_font)
-                            self.highlight(win, font, corner_font, empty[0], empty[1])
-                else:
-                    empty = (-1, -1)
-                    for i in range(0, row)[::-1]:
-                        if self.cells[i][column].value == "" and self.grid_access[row][i] == "-":
-                            empty = (i, column)
-                        if self.grid_access[i - 1][column] == "." or i == 0:
+                            self.highlight(win, font, corner_font, z, column)
+
+                            found_cell_flag = True
                             break
-                    if empty != (-1, -1):
+
+                    if not found_cell_flag:
                         self.cells[row][column].highlight_line(win, font, corner_font)
-                        self.highlight(win, font, corner_font, empty[0], empty[1])
+                        self.highlight(win, font, corner_font, empty_cells[0], column)
+
+                elif len(empty_cells) == 1 or row + 1 == self.height or self.grid_access[row + 1][column] == ".":
+                    pass
+                else:
+                    self.cells[row][column].highlight_line(win, font, corner_font)
+                    self.highlight(win, font, corner_font, row + 1, column)
 
     def find_clue(self):
         x = self.current_cell[1]

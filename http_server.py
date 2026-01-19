@@ -13,6 +13,12 @@ PORT = 9999
 #These are the servers version of the clients' statuses, boards
 #It also picks a puzzle, and gets all the answers and clues and the dimension of the board
 p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
+while 1:
+    p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
+
+    if p.width == 15 and p.height == 15:
+        break
+
 boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
 statuses = [Player_Status(), Player_Status()]
 current_player = 0
@@ -61,9 +67,6 @@ class Handler(server.BaseHTTPRequestHandler):
 
                         statuses[player_id].load_from_dict_server(data)
 
-                        print(statuses[(player_id + 1) % 2].free)
-                        print(statuses[player_id % 2].free)
-
                         timer = int(time.time() - start_time)
 
                         boards[player_id].load_from_dict(data)
@@ -71,6 +74,7 @@ class Handler(server.BaseHTTPRequestHandler):
 
                         status_data = statuses[player_id].load_to_dict()
 
+                        statuses[player_id].frozen = False
                         statuses[player_id].bombed = False
 
                         response_data = {"timer": timer} | body | status_data
@@ -99,6 +103,15 @@ class Handler(server.BaseHTTPRequestHandler):
                 data = json.loads(post_data.decode('utf-8'))
                 player_id = data["id"]
                 statuses[(player_id + 1) % 2].bombed = True
+
+                response_data = 0
+
+            elif self.path == "/ice_request":
+                data = json.loads(post_data.decode('utf-8'))
+
+                player_id = data["id"]
+
+                statuses[(player_id + 1) % 2].frozen = True
 
                 response_data = 0
 

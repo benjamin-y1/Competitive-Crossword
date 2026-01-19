@@ -14,6 +14,7 @@ pygame.mixer.init()
 
 try:
     explosion_sound = pygame.mixer.Sound("roblox-rocket-explosion.mp3")
+    ice_sound = pygame.mixer.Sound("ice sound.mp3")
 except Exception as e:
     print("ASSET LOAD ERROR:", e)
     input("press enter to exit")
@@ -30,20 +31,32 @@ height = 900
 win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
+ice_layer = pygame.Surface((width, height), pygame.SRCALPHA)
+ice_layer.fill((180, 225, 255, 80))
+
 bomb_request = 0
+ice_request = 0
 
 bomb_icon = pygame.image.load("bomb icon 2.png")
 bomb_rect = bomb_icon.get_rect(topleft=(100, 850))
+
+ice_icon = pygame.image.load("ice cube icon 2.jpg")
+ice_rect = ice_icon.get_rect(topleft=(300, 850))
 
 n = Network()
 
 def update(my_board, op_board, my_status):
     if not my_status.time:
-        my_board.check_highlight(win, cell_font, cell_corner_font)
+        if not my_status.frozen:
+            my_board.check_highlight(win, cell_font, cell_corner_font)
+
         my_board.draw(win, cell_font, cell_corner_font)
         op_board.draw(win, cell_font, cell_corner_font)
 
-    pygame.display.update()
+def update_frozen():
+    global ice_layer
+
+    win.blit(ice_layer, (0, 0))
 
 def key_pressed(held_letter, my_board): #held_letter contains event.key
     if held_letter == "shift tab":
@@ -143,8 +156,55 @@ def draw_new_time_stage(yes, my_status):
     else:
         win.fill((255, 255, 255), rect)
 
+def draw_frozen_notice(my_status):
+    if my_status.frozen:
+        font = pygame.font.SysFont('Arial', 35)
+        text_surface = font.render(f"you are FROZEN!!", True, (0, 0, 0))
+
+        surface = pygame.Surface((300, 500))
+        surface.fill((255, 255, 255))
+
+        surface.blit(text_surface, (0, 0))
+
+        win.blit(surface, (800, 200))
+
+
+def blit_bomb(my_status):
+    global bomb_icon, bomb_rect
+
+    win.blit(bomb_icon, bomb_rect)
+
+    font = pygame.font.SysFont('Arial', 30)
+    text_surface = font.render(f"{my_status.bombs}", True, (0, 0, 0))
+
+    surface = pygame.Surface((300, 100))
+    surface.fill((255, 255, 255))
+
+    surface.blit(text_surface, (0, 0))
+
+    win.blit(surface, (180, 850))
+
+def blit_ice(my_status):
+    global ice_icon, ice_rect
+
+    win.blit(ice_icon, ice_rect)
+
+    font = pygame.font.SysFont('Arial', 30)
+    text_surface = font.render(f"{my_status.freezes}", True, (0, 0, 0))
+
+    surface = pygame.Surface((300, 100))
+    surface.fill((255, 255, 255))
+
+    surface.blit(text_surface, (0, 0))
+
+    win.blit(surface, (380, 850))
+
 def main(data, player_id):
     win.fill((255, 255, 255))
+    global bomb_icon, bomb_rect
+
+    print(data)
+    print("yes")
 
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
@@ -198,6 +258,8 @@ def main(data, player_id):
     current_stage = 0
     stage_delay = 10 #delay only for blitting the text
     win_drawn = False
+    frozen_delay = 10 #delay for waiting out your freeze
+    freeze_delay = 10 #delay for using a freeze powerup
 
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
@@ -214,7 +276,7 @@ def main(data, player_id):
 
         timer = received_data["timer"]
 
-        my_status.check_frozen()
+        frozen_delay = my_status.check_frozen(frozen_delay, dt, ice_sound)
         my_status.check_bombed(my_board)
 
         current_time = int(timer)
@@ -243,16 +305,18 @@ def main(data, player_id):
 
         last_time = current_time
 
-        blit_timer(current_min, current_s)
         my_status.temp_check(my_board, across_answers, across_numbering, current_time)
+
+        if freeze_delay != 10:
+            freeze_delay -= dt
+
+            if freeze_delay <= 0:
+                freeze_delay = 10
 
         if my_status.time and not win_drawn:
             my_board.draw(win, cell_font, cell_corner_font)
             pygame.display.update()
             win_drawn = True
-
-        you_win(my_status)
-        draw_current_time_stage(my_status)
 
         if my_status.stage != current_stage:
             stage_delay -= dt
@@ -268,8 +332,11 @@ def main(data, player_id):
                 run = False
                 pygame.quit()
 
-            if not my_status.time: #freezes player after they complete the crossword
+            if not my_status.time and not my_status.frozen: #freezes player after they complete the crossword or when frozen by powerup
                 if event.type == pygame.KEYDOWN:
+                    if event.key != pygame.K_BACKSPACE:
+                        my_board.current_clue = [0, 0]
+
                     if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT:
                         shift_held = True
                     elif event.key == pygame.K_TAB or event.key == pygame.K_RETURN:
@@ -297,20 +364,26 @@ def main(data, player_id):
                         shift_held = False
                         held_letter = None
                     elif event.key == pygame.K_TAB or event.key == pygame.K_RETURN:
-                        shift_held = False
                         held_letter = None
                     elif held_letter == event.key:
                         held_letter = None
 
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
-                    if bomb_rect.collidepoint(event.pos):
-                        data = {"id" : player_id}
-                        explosion_sound.play()
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    if event.button == 1:
+                        if bomb_rect.collidepoint(event.pos) and my_status.bombs > 0:
+                            data = {"id" : player_id}
+                            explosion_sound.play()
+                            my_status.bombs -= 1
 
-                        my_status.bombs -= 1
+                            n.bomb_request(data)
 
-                        n.bomb_request(data)
+                        if ice_rect.collidepoint(event.pos) and my_status.freezes > 0 and freeze_delay == 10:
+                            data = {"id" : player_id}
+                            my_status.freezes -= 1
+
+                            freeze_delay -= dt
+
+                            n.ice_request(data)
 
         pressed_keys = pygame.key.get_pressed()  # this part must be outside the for event in pygame.event.get() loop
 
@@ -326,13 +399,22 @@ def main(data, player_id):
         else:
             new_clue = highlight_clue(my_board, down_numbers, current_clue)
 
-        #print(bomb_request)
-
         current_clue = new_clue
 
         update(my_board, op_board, my_status)
 
-        win.blit(bomb_icon, bomb_rect)
+        blit_timer(current_min, current_s)
+        you_win(my_status)
+        draw_current_time_stage(my_status)
+        draw_frozen_notice(my_status)
+        blit_bomb(my_status)
+        blit_ice(my_status)
+
+        if my_status.frozen:
+            update_frozen()
+
+        pygame.display.update()
+
 
 print("Thank you for playing!")
 print("Wowzers")
