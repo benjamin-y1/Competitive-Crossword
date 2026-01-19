@@ -10,6 +10,8 @@ from threading import Lock
 HOST = "0.0.0.0"
 PORT = 9999
 
+#These are the servers version of the clients' statuses, boards
+#It also picks a puzzle, and gets all the answers and clues and the dimension of the board
 p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
 boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
 statuses = [Player_Status(), Player_Status()]
@@ -23,6 +25,7 @@ start_time = 0
 game_started_yet = 0
 game_lock = Lock()
 
+#This is the server each method is a different request
 class Handler(server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -45,6 +48,8 @@ class Handler(server.BaseHTTPRequestHandler):
                 self.send_error(408)
                 return
 
+            #Each if statement is another path denoted by the / at the end
+            #/state is the most used path sends the state of the other board, the different bomb requests during the game
             if self.path == "/state":
                 try:
                     with game_lock:
@@ -76,6 +81,7 @@ class Handler(server.BaseHTTPRequestHandler):
                     print("Error in /state:", e)
                     response_data = {"error": str(e)}
 
+            #/join assigns an ID to each client
             elif self.path == "/join":
                 with game_lock:
                     player_id = current_player
@@ -88,15 +94,16 @@ class Handler(server.BaseHTTPRequestHandler):
                         "id": player_id
                     }
 
+            #When a player bombs the other they send a bomb request
             elif self.path == "/bomb_request":
                 data = json.loads(post_data.decode('utf-8'))
-
                 player_id = data["id"]
-
                 statuses[(player_id + 1) % 2].bombed = True
 
                 response_data = 0
 
+            #This is a query asking whether another player has joined.
+            #If yes then it sends all the data to the clients to start the game
             elif self.path == "/has_the_game_started_yet_question_mark":
                 with game_lock:
                     player_id = json.loads(post_data.decode('utf-8'))
@@ -131,7 +138,7 @@ class Handler(server.BaseHTTPRequestHandler):
             else:
                 response_data = {"error": "Unknown path"}
 
-            # Always return JSON
+            #Sends the responses
             response = json.dumps(response_data).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
