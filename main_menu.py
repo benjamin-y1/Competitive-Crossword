@@ -34,17 +34,13 @@ def main_menu(n):
     run = True
     clock = pygame.time.Clock()
 
-    win.blit(logo, (0, 0))
-
-    start_text = font.render("Start Game", True, (0, 0, 0))
+    win.blit(logo,(200, 0))
 
     start = pygame.Surface((200, 50))
-    start.fill((255, 255, 255))
-    start.blit(start_text, (0,0))
+    start_rect = start.get_rect(center=(1000, 600))
 
-    start_rect = start.get_rect(topleft=(int(win.get_width() // 2 - 280), 600))
-
-    win.blit(start, (win.get_width()/2 - 280, 600))
+    start_text = font.render("Start Game", True, (0, 0, 0))
+    text_rect = start_text.get_rect(center=(start.get_width() // 2, start.get_height() // 2))
 
     sound_played = False
 
@@ -67,6 +63,8 @@ def main_menu(n):
 
         if start_rect.collidepoint(pygame.mouse.get_pos()):
             start.fill((167, 216, 255))
+            start.blit(start_text, text_rect)
+
             if not sound_played:
                 select_button.play()
 
@@ -74,10 +72,10 @@ def main_menu(n):
 
         else:
             start.fill((255, 255, 255))
+            start.blit(start_text, text_rect)
 
             sound_played = False
 
-        start.blit(start_text, (0, 0))
         win.blit(start, start_rect)
 
         pygame.display.update()
