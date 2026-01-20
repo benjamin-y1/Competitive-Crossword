@@ -1,11 +1,11 @@
-import os
-import ctypes
-import sys
-import pygame
-from player import Board
 from clues import Clue
 from http_network import Network
+from player import Board
 from powers import *
+import ctypes
+import os
+import pygame
+import sys
 
 if os.name == "nt":
     ctypes.windll.user32.SetProcessDPIAware()
@@ -199,6 +199,25 @@ def blit_ice(my_status):
 
     win.blit(ice_icon, ice_rect)
 
+def draw_clues(across_clues, down_clues):
+    across_heights = [10]
+    down_heights = [10]
+
+    try:
+        for i in range(len(across_clues)):
+            across_clues[i].starty = sum(across_heights)
+            across_clues[i].draw(win)
+
+            across_heights.append(across_clues[i].height)
+
+        for i in range(len(down_clues)):
+            down_clues[i].starty = sum(down_heights)
+            down_clues[i].draw(win)
+
+            down_heights.append(down_clues[i].height)
+    except:
+        print("Couldn't Draw Clue: 2")
+
 def main(data, player_id):
     win.fill((255, 255, 255))
     global bomb_icon, bomb_rect
@@ -221,23 +240,7 @@ def main(data, player_id):
 
     current_clue = across_numbers[1]
 
-    across_heights = [10]
-    down_heights = [10]
-
-    try:
-        for i in range(len(across_clues)):
-            across_clues[i].starty = sum(across_heights)
-            across_clues[i].draw(win)
-
-            across_heights.append(across_clues[i].height)
-
-        for i in range(len(down_clues)):
-            down_clues[i].starty = sum(down_heights)
-            down_clues[i].draw(win)
-
-            down_heights.append(down_clues[i].height)
-    except:
-        print("Couldn't Draw Clue: 2")
+    draw_clues(across_clues, down_clues)
 
     my_board.draw(win, cell_font, cell_corner_font)
 
@@ -257,6 +260,7 @@ def main(data, player_id):
     win_drawn = False
     frozen_delay = 10 #delay for waiting out your freeze
     freeze_delay = 10 #delay for using a freeze powerup
+    ice_flag = False
 
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
@@ -420,6 +424,11 @@ def main(data, player_id):
 
         if my_status.frozen:
             update_frozen()
+            ice_flag = True
+        elif ice_flag:
+            win.fill((255, 255, 255))
+            draw_clues(across_clues, across_heights, down_clues, down_heights)
+            ice_flag = False
 
         pygame.display.update()
 

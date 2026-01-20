@@ -72,7 +72,6 @@ class Cell:
                     board.cells[last_row][last_col].num_clicks = 0
 
                 board.last_clicked_cell = (y, x)
-                board.current_clue = [0, 0]
 
             if self.num_clicks == 0: #don't change direction on first click
                 self.num_clicks = 1
@@ -114,7 +113,6 @@ class Board: #this is the object of a board
         self.locations = locations
         self.current_cell = [0, 0] #used for backspace keybind
         self.last_clicked_cell = None
-        self.current_clue = [0, 0] #first number 0 or 1 for horizontal or vertical, second number is clue number
 
         for i in range(self.height): #this creates the list of cells
             for j in range(self.width):
@@ -357,13 +355,10 @@ class Board: #this is the object of a board
 
     def move_to_the_next(self, column, row, win, font, corner_font, letter):
         if letter == "BACKSPACE":
-            x, y = self.find_current_clue(column, row, False)
-
-            #delete the currently highlighted cell in certain scenarios
-            if (self.current_clue != [y, x] or (self.direction == "horizontal" and column == self.width - 1) or (self.direction == "vertical" and row == self.height - 1)) and self.cells[row][column].value != "":
+            #if cell has letter, delete letter but don't move
+            if self.cells[row][column].value != "":
                 self.cells[row][column].value = ""
-                self.current_clue = [y, x]
-            else: #delete the previous cell in other scenarios
+            else: #delete letter and move
                 if self.direction == "horizontal":
                     if column == 0 or self.grid_access[row][column - 1] == ".":
                         pass
