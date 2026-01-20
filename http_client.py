@@ -283,7 +283,7 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 3:
+            if int(timer) == 300:
                 my_status.stage = 1
                 my_status.free_num = 15
                 my_status.free = True
