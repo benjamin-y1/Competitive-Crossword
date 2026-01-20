@@ -38,12 +38,6 @@ bomb_request = 0
 ice_request = 0
 win_time_request = 0
 
-bomb_icon = pygame.image.load("bomb icon 2.png")
-bomb_rect = bomb_icon.get_rect(topleft=(100, 850))
-
-ice_icon = pygame.image.load("ice cube icon 2.jpg")
-ice_rect = ice_icon.get_rect(topleft=(300, 850))
-
 n = Network()
 
 def update(my_board, op_board, my_status):
@@ -100,7 +94,7 @@ def blit_timer(current_min, current_s):
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (800, 800))
+    win.blit(surface, (800, 750))
 
 def you_win(my_status):
     timer_font = pygame.font.SysFont('Arial', 100)
@@ -138,7 +132,7 @@ def draw_current_time_stage(my_status):
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (1000, 800))
+    win.blit(surface, (1000, 750))
 
 def draw_new_time_stage(yes, my_status):
     rect = pygame.Rect(800, 830, 300, 20) #use this rect to overwrite the text after we want it gone
@@ -152,7 +146,7 @@ def draw_new_time_stage(yes, my_status):
 
         surface.blit(text_surface, (0, 0))
 
-        win.blit(surface, (800, 830))
+        win.blit(surface, (800, 770))
 
     else:
         win.fill((255, 255, 255), rect)
@@ -169,11 +163,8 @@ def draw_frozen_notice(my_status):
 
         win.blit(surface, (800, 200))
 
-
 def blit_bomb(my_status):
     global bomb_icon, bomb_rect
-
-    win.blit(bomb_icon, bomb_rect)
 
     font = pygame.font.SysFont('Arial', 30)
     text_surface = font.render(f"{my_status.bombs}", True, (0, 0, 0))
@@ -183,12 +174,15 @@ def blit_bomb(my_status):
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (180, 850))
+    win.blit(surface, (800, 850))
+
+    bomb_icon = pygame.image.load("bomb icon 2.png")
+    bomb_rect = bomb_icon.get_rect(topleft=(820, 840))
+
+    win.blit(bomb_icon, bomb_rect)
 
 def blit_ice(my_status):
     global ice_icon, ice_rect
-
-    win.blit(ice_icon, ice_rect)
 
     font = pygame.font.SysFont('Arial', 30)
     text_surface = font.render(f"{my_status.freezes}", True, (0, 0, 0))
@@ -198,7 +192,12 @@ def blit_ice(my_status):
 
     surface.blit(text_surface, (0, 0))
 
-    win.blit(surface, (380, 850))
+    win.blit(surface, (1000, 850))
+
+    ice_icon = pygame.image.load("ice cube icon 2.jpg")
+    ice_rect = ice_icon.get_rect(topleft=(1020, 840))
+
+    win.blit(ice_icon, ice_rect)
 
 def main(data, player_id):
     win.fill((255, 255, 255))
@@ -284,7 +283,7 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 300:
+            if int(timer) == 3:
                 my_status.stage = 1
                 my_status.free_num = 15
                 my_status.free = True
@@ -334,7 +333,7 @@ def main(data, player_id):
                 run = False
                 pygame.quit()
 
-            if not my_status.time and not my_status.frozen: #freezes player after they complete the crossword or when frozen by powerup
+            if not my_status.time and not my_status.frozen:#freezes player after they complete the crossword or when frozen by powerup
                 if event.type == pygame.KEYDOWN:
                     if event.key != pygame.K_BACKSPACE:
                         my_board.current_clue = [0, 0]
