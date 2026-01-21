@@ -105,3 +105,14 @@ class Player_Status:
             return True
 
         return False
+
+    def reset(self):
+        self.complete = False
+        self.time = 0
+        self.frozen = False
+        self.bombed = False
+        self.bombs = 3
+        self.freezes = 3
+        self.free = False
+        self.free_num = 0
+        self.stage = 0

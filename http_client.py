@@ -288,9 +288,9 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time:
-            if int(timer) == 300:
+            if int(timer) == 5:
                 my_status.stage = 1
-                my_status.free_num = 15
+                my_status.free_num = 170
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
@@ -395,6 +395,7 @@ def main(data, player_id):
                 if event.button == 1:
                     if my_status.time:
                         win.fill((255, 255, 255))
+                        my_status.reset()
                         n.end_game()
                         return
 
