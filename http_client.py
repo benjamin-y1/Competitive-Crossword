@@ -219,8 +219,9 @@ def draw_clues(across_clues, down_clues):
         print("Couldn't Draw Clue: 2")
 
 def main(data, player_id):
-    win.fill((255, 255, 255))
     global bomb_icon, bomb_rect
+
+    win.fill((255, 255, 255)) #clear loading screen
 
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
@@ -337,7 +338,7 @@ def main(data, player_id):
                 run = False
                 pygame.quit()
 
-            if not my_status.time and not my_status.frozen:#freezes player after they complete the crossword or when frozen by powerup
+            if not my_status.time and not my_status.frozen: #freezes player after they complete the crossword or when frozen by powerup
                 if event.type == pygame.KEYDOWN:
                     if event.key != pygame.K_BACKSPACE:
                         my_board.current_clue = [0, 0]
@@ -427,7 +428,7 @@ def main(data, player_id):
             ice_flag = True
         elif ice_flag:
             win.fill((255, 255, 255))
-            draw_clues(across_clues, across_heights, down_clues, down_heights)
+            draw_clues(across_clues, down_clues)
             ice_flag = False
 
         pygame.display.update()
