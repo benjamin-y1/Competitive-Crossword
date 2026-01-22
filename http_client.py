@@ -32,7 +32,7 @@ win = pygame.display.set_mode((width, height))
 win.fill((255, 255, 255))
 
 ice_layer = pygame.Surface((width, height), pygame.SRCALPHA)
-ice_layer.fill((180, 225, 255, 80))
+ice_layer.fill((180, 225, 255, 80)) #set up blue overlay
 
 bomb_request = 0
 ice_request = 0
@@ -54,12 +54,12 @@ def update_frozen():
     win.blit(ice_layer, (0, 0))
 
 def key_pressed(held_letter, my_board): #held_letter contains event.key
-    if held_letter == "shift tab":
+    if held_letter == "shift tab": #shift tab is different because it needs two keys at once
         letter = "SHIFT TAB"
     else:
         letter = pygame.key.name(held_letter).upper() #detects what key is pressed and capitalizes it
 
-    for i in range(len(my_board.cells)): #find which cell is currently selected then perform necessary actions
+    for i in range(len(my_board.cells)): #find which cell is currently highlighted then perform necessary actions
         for j in range(len(my_board.cells[i])):
             if my_board.cells[i][j].colour == (253, 217, 3):
                 my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
@@ -70,12 +70,12 @@ def key_pressed(held_letter, my_board): #held_letter contains event.key
         break
 
 def highlight_clue(my_board, numbers, current_clue):
-    a, b = my_board.find_clue() #highlight current clue
+    a, b = my_board.find_clue()
     new_clue = numbers.get(my_board.grid_numbers[a][b])
 
-    if new_clue != current_clue: #unhighlight previous clue
-        current_clue.whiten(win)
-        new_clue.highlight_blue(win)
+    if new_clue != current_clue:
+        current_clue.whiten(win) #unhighlight previous clue
+        new_clue.highlight_blue(win) #highlight current clue
         current_clue = new_clue
 
     return current_clue
@@ -87,6 +87,7 @@ def blit_timer(current_min, current_s):
         time_text = f"current time: {current_min}:0{current_s}"
     else:
         time_text = f"current time: {current_min}:{current_s}"
+    
     text_surface = timer_font.render(time_text, True, (0, 0, 0))
 
     surface = pygame.Surface((120, 20))
@@ -101,7 +102,7 @@ def you_win(my_status):
 
     try:
         if my_status.time > 0: #blit "you win" if you win
-            win_text = ["you win", "your time:", f"{my_status.time // 60} min", f"{my_status.time % 60} s"]
+            win_text = ["you win.", "your time:", f"{my_status.time // 60} min", f"{my_status.time % 60} s"]
 
             y = 0
 
@@ -134,7 +135,7 @@ def draw_current_time_stage(my_status):
 
     win.blit(surface, (1000, 750))
 
-def draw_new_time_stage(yes, my_status):
+def draw_new_time_stage(yes, my_status): #set yes to True if we want blit
     rect = pygame.Rect(800, 770, 300, 20) #use this rect to overwrite the text after we want it gone
 
     if yes: #blit new time stage notice when wanted
@@ -250,7 +251,7 @@ def main(data, player_id):
     shift_held = None
 
     delay = 0.5  # wait 0.5 seconds before holding key works
-    keys_pressed = {}  # dictionary containing the keys and their delay timers
+    keys_pressed_delays = {}  # dictionary containing the keys and their delay timers
     keys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u",
             "v", "w", "x", "y", "z",
             "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
@@ -281,7 +282,7 @@ def main(data, player_id):
         timer = received_data["timer"] #constantly receive the current time
 
         frozen_delay = my_status.check_frozen(frozen_delay, dt, ice_sound) #check for powerups sent by other player
-        my_status.check_bombed(my_board)
+        my_status.check_bombed(my_board, explosion_sound)
 
         current_time = int(timer)
         current_min = int(current_time // 60)
@@ -343,29 +344,29 @@ def main(data, player_id):
                     if event.key != pygame.K_BACKSPACE:
                         my_board.current_clue = [0, 0]
 
-                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT: #check if shift and tab are held
+                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT: 
                         shift_held = True
                     elif event.key == pygame.K_TAB or event.key == pygame.K_RETURN:
                         if shift_held:
-                            held_letter = "shift tab"
+                            held_letter = "shift tab" #check if shift &AND& tab are held but only if shift is pressed first then tab
                         elif event.key == pygame.K_TAB:
                             held_letter = pygame.K_TAB
                         else:
                             held_letter = pygame.K_RETURN
 
-                        key_pressed(held_letter, my_board)
-                        keys_pressed[held_letter] = delay #initialize delay timer
+                        key_pressed(held_letter, my_board) #run key_pressed function after tab is pressed
+                        keys_pressed_delays[held_letter] = delay #initialize delay timer for currently held key
                     else:
                         held_letter = event.key
                         key_name = pygame.key.name(held_letter)
 
                         if key_name in keys: #check if key is in list of valid keybinds
                             key_pressed(held_letter, my_board)
-                            keys_pressed[held_letter] = delay
+                            keys_pressed_delays[held_letter] = delay
                         else:
                             held_letter = None
 
-                if event.type == pygame.KEYUP:
+                if event.type == pygame.KEYUP: #only really bother checking key-ups for shift and tab
                     if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT:
                         shift_held = False
                         held_letter = None
@@ -398,14 +399,14 @@ def main(data, player_id):
                         n.end_game()
                         return
 
-        pressed_keys = pygame.key.get_pressed()  # this part must be outside the for event in pygame.event.get() loop
+        currently_pressed_keys = pygame.key.get_pressed()  # this part must be outside the for event in pygame.event.get() loop
 
         #when you hold a key, there is a short delay before the key's function runs repeatedly
-        if held_letter == "shift tab" or held_letter is not None and pressed_keys[held_letter]:
-            if keys_pressed[held_letter] >= 0: #check if delay timer is over or not
-                keys_pressed[held_letter] -= dt
+        if held_letter == "shift tab" or held_letter is not None and currently_pressed_keys[held_letter]:
+            if keys_pressed_delays[held_letter] >= 0: #check if delay timer is over or not
+                keys_pressed_delays[held_letter] -= dt
             else: #delay timer is over
-                keys_pressed[held_letter] = 0
+                keys_pressed_delays[held_letter] = 0
                 key_pressed(held_letter, my_board)
 
         if my_board.direction == "horizontal": #highlight clue based on direction

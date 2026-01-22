@@ -26,7 +26,7 @@ class Player_Status:
 
         return frozen_delay
 
-    def check_bombed(self, board):
+    def check_bombed(self, board, explosion_sound):
         if not self.bombed:
             return
 
@@ -52,6 +52,7 @@ class Player_Status:
                 if board.grid_access[bomb_i + i + 1][bomb_j + j] == "-" and explosions[i + 1][j] != "*":
                     board.cells[bomb_i + i + 1][bomb_j + j].value = explosions[i + 1][j]
 
+        explosion_sound.play()
         self.bombed = False #reset bombed status after
 
     def check_free(self, width, height, grid_answers, board):
@@ -85,10 +86,10 @@ class Player_Status:
         self.free_num = data["free_num"]
         self.stage = data["stage"]
 
-    def load_from_dict_client(self, data):
+    def load_from_dict_client(self, data): #we only want the server to send bombs because only the server can keep track of the status consistently
         self.time = data["time"]
 
-        if data["frozen"] and not self.frozen:
+        if data["frozen"] and not self.frozen: #sets frozen status to True only once (server will immediately set the status to False after)
             self.frozen = True
 
         self.bombed = data["bombed"]
