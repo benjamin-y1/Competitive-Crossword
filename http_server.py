@@ -12,7 +12,6 @@ PORT = 9999
 
 #These are the servers version of the clients' statuses, boards
 #It also picks a puzzle, and gets all the answers and clues and the dimension of the board
-p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
 while 1:
     p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
 
@@ -42,6 +41,7 @@ class Handler(server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         global current_player, timer, start_time, game_started_yet, p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution
+        global across_answers, across_numbering
 
         try:
             content_length = int(self.headers.get('Content-Length', 0))
@@ -156,18 +156,35 @@ class Handler(server.BaseHTTPRequestHandler):
                             "across_answers" : across_answers,
                             "across_numbering" : across_numbering
                         }
+
             elif self.path == "/end_game":
                 if current_player == 2:
                     current_player = 0
                     response_data = 0
                     game_started_yet = False
 
-                    p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
                     while 1:
                         p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
 
                         if p.width == 15 and p.height == 15:
                             break
+
+                    for b in boards:
+                        b.height = p.height
+                        b.width = p.width
+                        b.grid_access = grid_access
+                        b.grid_numbers = grid_numbers
+                        b.grid_answers = answer_access
+                        b.direction = "horizontal"
+                        b.locations = locations
+                        b.current_cell = [0, 0]
+                        b.last_clicked_cell = None
+
+                    for s in statuses:
+                        s.reset()
+
+                    across_answers = [solution.get_string_for_clue(fill) for fill in numbering.across]
+                    across_numbering = numbering.across
 
             else:
                 response_data = {"error": "Unknown path"}
