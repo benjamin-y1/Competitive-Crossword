@@ -2,7 +2,7 @@ import requests
 
 class Network: #all the requests are here for ease of use
     def __init__(self):
-        self.url = "http://10.174.161.200:9999"
+        self.url = "http://localhost:9999"
 
     def connect(self): #this one just requests a player id
         r = requests.post(self.url + "/join", None)
