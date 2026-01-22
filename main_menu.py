@@ -29,6 +29,9 @@ def main_menu(n):
         input("press enter to exit")
         sys.exit()
 
+    icon = pygame.image.load('icon.png')
+    pygame.display.set_icon(icon)
+
     pygame.mixer.music.play(-1)
 
     run = True
