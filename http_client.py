@@ -7,12 +7,12 @@ import os
 import pygame
 import sys
 
-if os.name == "nt":
+if os.name == "nt": #make the screen smaller without having to edit every number in the code
     ctypes.windll.user32.SetProcessDPIAware()
 
 pygame.mixer.init()
 
-try:
+try: #load sound effects
     explosion_sound = pygame.mixer.Sound("roblox-rocket-explosion.mp3")
     ice_sound = pygame.mixer.Sound("ice sound.mp3")
 except Exception as e:
@@ -41,15 +41,15 @@ win_time_request = 0
 n = Network()
 
 def update(my_board, op_board, my_status):
-    if not my_status.time:
-        if not my_status.frozen:
+    if not my_status.time: #stop updating board after game is done
+        if not my_status.frozen: #stop updating board when player is frozen
             my_board.check_highlight(win, cell_font, cell_corner_font)
 
         my_board.draw(win, cell_font, cell_corner_font)
         op_board.op_draw(win, cell_font, cell_corner_font)
 
 def update_frozen():
-    global ice_layer
+    global ice_layer #blit blue overlay if frozen
 
     win.blit(ice_layer, (0, 0))
 
@@ -59,7 +59,7 @@ def key_pressed(held_letter, my_board): #held_letter contains event.key
     else:
         letter = pygame.key.name(held_letter).upper() #detects what key is pressed and capitalizes it
 
-    for i in range(len(my_board.cells)):
+    for i in range(len(my_board.cells)): #find which cell is currently selected then perform necessary actions
         for j in range(len(my_board.cells[i])):
             if my_board.cells[i][j].colour == (253, 217, 3):
                 my_board.move_to_the_next(j, i, win, cell_font, cell_corner_font, letter)
@@ -70,10 +70,10 @@ def key_pressed(held_letter, my_board): #held_letter contains event.key
         break
 
 def highlight_clue(my_board, numbers, current_clue):
-    a, b = my_board.find_clue()
+    a, b = my_board.find_clue() #highlight current clue
     new_clue = numbers.get(my_board.grid_numbers[a][b])
 
-    if new_clue != current_clue:
+    if new_clue != current_clue: #unhighlight previous clue
         current_clue.whiten(win)
         new_clue.highlight_blue(win)
         current_clue = new_clue
@@ -100,7 +100,7 @@ def you_win(my_status):
     timer_font = pygame.font.SysFont('Arial', 100)
 
     try:
-        if my_status.time > 0:
+        if my_status.time > 0: #blit "you win" if you win
             win_text = ["you win", "your time:", f"{my_status.time // 60} min", f"{my_status.time % 60} s"]
 
             y = 0
@@ -110,16 +110,16 @@ def you_win(my_status):
                 surface = pygame.Surface((500, 140))
                 surface.fill((255, 255, 255))
                 surface.blit(text_surface, (0, 0))
-                win.blit(surface, (50, y))
+                win.blit(surface, (800, y))
 
                 y += 120
 
-        elif my_status.time < 0:
+        elif my_status.time < 0: #blit "you lose" if you lose
             text_surface2 = timer_font.render("you lose", True, (0, 0, 0))
             surface2 = pygame.Surface((500, 500))
             surface2.fill((255, 255, 255))
             surface2.blit(text_surface2, (0, 0))
-            win.blit(surface2, (1000, 50))
+            win.blit(surface2, (800, 0))
     except:
         pass
 
@@ -135,9 +135,9 @@ def draw_current_time_stage(my_status):
     win.blit(surface, (1000, 750))
 
 def draw_new_time_stage(yes, my_status):
-    rect = pygame.Rect(800, 830, 300, 20) #use this rect to overwrite the text after we want it gone
+    rect = pygame.Rect(800, 770, 300, 20) #use this rect to overwrite the text after we want it gone
 
-    if yes:
+    if yes: #blit new time stage notice when wanted
         font = pygame.font.SysFont('Arial', 15)
         text_surface = font.render(f"new time stage reached, {my_status.free_num} free letters given", True, (0, 0, 0))
 
@@ -148,11 +148,11 @@ def draw_new_time_stage(yes, my_status):
 
         win.blit(surface, (800, 770))
 
-    else:
+    else: #when we want it gone, blit white rect on top to erase
         win.fill((255, 255, 255), rect)
 
 def draw_frozen_notice(my_status):
-    if my_status.frozen:
+    if my_status.frozen: #blit "you are frozen"
         font = pygame.font.SysFont('Arial', 35)
         text_surface = font.render(f"you are FROZEN!!", True, (0, 0, 0))
 
@@ -163,7 +163,7 @@ def draw_frozen_notice(my_status):
 
         win.blit(surface, (800, 200))
 
-def blit_bomb(my_status):
+def blit_bomb(my_status): #blit bomb icon and number of bombs remaining
     global bomb_icon, bomb_rect
 
     font = pygame.font.SysFont('Arial', 30)
@@ -181,7 +181,7 @@ def blit_bomb(my_status):
 
     win.blit(bomb_icon, bomb_rect)
 
-def blit_ice(my_status):
+def blit_ice(my_status): #blit ice cube icon and number of freezes remaining
     global ice_icon, ice_rect
 
     font = pygame.font.SysFont('Arial', 30)
@@ -200,11 +200,11 @@ def blit_ice(my_status):
     win.blit(ice_icon, ice_rect)
 
 def draw_clues(across_clues, down_clues):
-    across_heights = [10]
+    across_heights = [10] #initial heights for each column of clues
     down_heights = [10]
 
     try:
-        for i in range(len(across_clues)):
+        for i in range(len(across_clues)): #draw each clue with each one below the previous one
             across_clues[i].starty = sum(across_heights)
             across_clues[i].draw(win)
 
@@ -223,10 +223,10 @@ def main(data, player_id):
 
     win.fill((255, 255, 255)) #clear loading screen
 
+    #receive information on both player boards, current player's status, and other board details
     my_board = Board(data["height"], data["width"], data["start_x"], data["grid_access"], data["grid_numbers"], data["answer_access"], data["locations"])
     op_board = Board(data["op_height"], data["op_width"], data["op_start_x"], data["op_grid_access"], data["op_grid_numbers"], data["op_answer_access"], data["op_locations"])
     my_status = Player_Status()
-
     clues_text = data["clues"]
     across_answers = data["across_answers"]
     across_numbering = data["across_numbering"]
@@ -234,9 +234,9 @@ def main(data, player_id):
     run = True
     clock = pygame.time.Clock()
 
-    across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i, 800) for i, j in clues_text[0]]
+    across_clues = [Clue((255, 255, 255), j, (0, 0, 0), i, 800) for i, j in clues_text[0]] #create list of clues
     down_clues = [Clue((255, 255, 255), j, (0, 0, 0), i, 1000) for i, j in clues_text[1]]
-    across_numbers = {c.number: c for c in across_clues}
+    across_numbers = {c.number: c for c in across_clues} #create list of number locations on the board
     down_numbers = {c.number: c for c in down_clues}
 
     current_clue = across_numbers[1]
@@ -255,7 +255,7 @@ def main(data, player_id):
             "v", "w", "x", "y", "z",
             "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
             "V", "W", "X", "Y", "Z",
-            "tab", "space", "backspace", "return", "up", "left", "right", "down", "left shift", "right shift"]
+            "tab", "space", "backspace", "return", "up", "left", "right", "down", "left shift", "right shift"] #list of possible keys to press
     current_stage = 0
     stage_delay = 10 #delay only for blitting the text
     win_drawn = False
@@ -266,7 +266,7 @@ def main(data, player_id):
     while run:
         dt = clock.tick(60) / 1000 #get the time of each frame in seconds
 
-        player = {"id" : player_id}
+        player = {"id" : player_id} #receive current player
         board_dict = my_board.to_dict()
 
         data = player | board_dict | my_status.load_to_dict()
@@ -275,22 +275,22 @@ def main(data, player_id):
         op_board.load_from_dict(received_data)
         my_status.load_from_dict_client(received_data)
 
-        if received_data.get("opponent_time", 0) > 0:
+        if received_data.get("opponent_time", 0) > 0: #receive information that player has lost
             my_status.time = -1
 
-        timer = received_data["timer"]
+        timer = received_data["timer"] #constantly receive the current time
 
-        frozen_delay = my_status.check_frozen(frozen_delay, dt, ice_sound)
+        frozen_delay = my_status.check_frozen(frozen_delay, dt, ice_sound) #check for powerups sent by other player
         my_status.check_bombed(my_board)
 
         current_time = int(timer)
         current_min = int(current_time // 60)
         current_s = int(current_time % 60)
 
-        if current_time != last_time:
-            if int(timer) == 300:
+        if current_time != last_time: #check if a time stage has been reached
+            if int(timer) == 3: #if so, set current time stage and number of free letters to be given
                 my_status.stage = 1
-                my_status.free_num = 15
+                my_status.free_num = 183
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
@@ -305,26 +305,26 @@ def main(data, player_id):
                 my_status.free_num = 5
                 my_status.free = True
 
-        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board)
+        my_status.check_free(my_board.width, my_board.height, my_board.grid_answers, my_board) #give free letters
 
         last_time = current_time
 
-        if my_status.temp_check(my_board, across_answers, across_numbering, current_time):
+        if my_status.temp_check(my_board, across_answers, across_numbering, current_time): #check if current player has won and contact the server if so
             data = {"id": player_id}
             n.win_time_request(data)
 
-        if freeze_delay != 10:
+        if freeze_delay != 10: #decrease freeze delay if currently frozen
             freeze_delay -= dt
 
             if freeze_delay <= 0:
                 freeze_delay = 10
 
-        if my_status.time and not win_drawn:
+        if my_status.time and not win_drawn: #update board for the final time
             my_board.draw(win, cell_font, cell_corner_font)
             pygame.display.update()
             win_drawn = True
 
-        if my_status.stage != current_stage:
+        if my_status.stage != current_stage: #decrease delay to erase the new time stage notice
             stage_delay -= dt
             draw_new_time_stage(True, my_status)
 
@@ -343,7 +343,7 @@ def main(data, player_id):
                     if event.key != pygame.K_BACKSPACE:
                         my_board.current_clue = [0, 0]
 
-                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT:
+                    if event.key == pygame.K_LSHIFT or event.key == pygame.K_RSHIFT: #check if shift and tab are held
                         shift_held = True
                     elif event.key == pygame.K_TAB or event.key == pygame.K_RETURN:
                         if shift_held:
@@ -354,14 +354,14 @@ def main(data, player_id):
                             held_letter = pygame.K_RETURN
 
                         key_pressed(held_letter, my_board)
-                        keys_pressed[held_letter] = delay
+                        keys_pressed[held_letter] = delay #initialize delay timer
                     else:
                         held_letter = event.key
                         key_name = pygame.key.name(held_letter)
 
-                        if key_name in keys:
+                        if key_name in keys: #check if key is in list of valid keybinds
                             key_pressed(held_letter, my_board)
-                            keys_pressed[held_letter] = delay #initialize delay timer
+                            keys_pressed[held_letter] = delay
                         else:
                             held_letter = None
 
@@ -374,20 +374,20 @@ def main(data, player_id):
                     elif held_letter == event.key:
                         held_letter = None
 
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.type == pygame.MOUSEBUTTONDOWN: #check if a powerup has been clicked and if you have any of that powerup remaining
                     if event.button == 1:
                         if bomb_rect.collidepoint(event.pos) and my_status.bombs > 0:
                             data = {"id" : player_id}
                             explosion_sound.play()
                             my_status.bombs -= 1
 
-                            n.bomb_request(data)
+                            n.bomb_request(data) #tell the server that a powerup has been sent
 
                         if ice_rect.collidepoint(event.pos) and my_status.freezes > 0 and freeze_delay == 10:
                             data = {"id" : player_id}
                             my_status.freezes -= 1
 
-                            freeze_delay -= dt
+                            freeze_delay -= dt #initialize delay timer
 
                             n.ice_request(data)
 
@@ -401,6 +401,7 @@ def main(data, player_id):
 
         pressed_keys = pygame.key.get_pressed()  # this part must be outside the for event in pygame.event.get() loop
 
+        #when you hold a key, there is a short delay before the key's function runs repeatedly
         if held_letter == "shift tab" or held_letter is not None and pressed_keys[held_letter]:
             if keys_pressed[held_letter] >= 0: #check if delay timer is over or not
                 keys_pressed[held_letter] -= dt
@@ -408,14 +409,14 @@ def main(data, player_id):
                 keys_pressed[held_letter] = 0
                 key_pressed(held_letter, my_board)
 
-        if my_board.direction == "horizontal":
+        if my_board.direction == "horizontal": #highlight clue based on direction
             new_clue = highlight_clue(my_board, across_numbers, current_clue)
         else:
             new_clue = highlight_clue(my_board, down_numbers, current_clue)
 
         current_clue = new_clue
 
-        update(my_board, op_board, my_status)
+        update(my_board, op_board, my_status) #update board and blit everything after
 
         blit_timer(current_min, current_s)
         you_win(my_status)
@@ -433,9 +434,3 @@ def main(data, player_id):
             ice_flag = False
 
         pygame.display.update()
-
-
-print("Thank you for playing!")
-print("Wowzers")
-
-#main()

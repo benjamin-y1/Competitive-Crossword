@@ -15,7 +15,7 @@ PORT = 9999
 while 1:
     p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution = choose_crossword()
 
-    if p.width == 15 and p.height == 15:
+    if p.width == 15 and p.height == 15: #only choose one that's the right size
         break
 
 boards = [Board(p.height, p.width,10, grid_access, grid_numbers, answer_access, locations), Board(p.height, p.width, 1210, grid_access, grid_numbers, answer_access, locations)]
@@ -23,7 +23,7 @@ statuses = [Player_Status(), Player_Status()]
 current_player = 0
 
 across_answers = [solution.get_string_for_clue(fill) for fill in numbering.across]
-across_numbering = numbering.across
+across_numbering = numbering.across #make it easier to send from server to client
 
 timer = 0
 start_time = 0
@@ -78,8 +78,6 @@ class Handler(server.BaseHTTPRequestHandler):
                         statuses[player_id].bombed = False
 
                         response_data = {"timer": timer, "opponent_time": statuses[(player_id + 1) % 2].time} | body | status_data
-                        #print(response_data)
-                        #print("Sending /state response:", response_data)
 
                 except Exception as e:
                     print("Error in /state:", e)

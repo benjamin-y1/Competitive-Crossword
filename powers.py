@@ -4,23 +4,23 @@ import string
 class Player_Status:
     def __init__(self):
         self.complete = False
-        self.time = 0
-        self.frozen = False
-        self.bombed = False
-        self.bombs = 3
+        self.time = 0 #set to final time if you win or -1 if you lose
+        self.frozen = False #are you frozen
+        self.bombed = False #have you been bombed
+        self.bombs = 3 #how many powerups
         self.freezes = 3
-        self.free = False
+        self.free = False #set to True when new time stage is reached
         self.free_num = 0 #free_num is amount of free letters to give
-        self.stage = 0
+        self.stage = 0 #current time stage
 
     def check_frozen(self, frozen_delay, dt, ice_sound):
         if self.frozen:
             if frozen_delay == 10:
-                ice_sound.play()
+                ice_sound.play() #play ice sound once
 
             frozen_delay -= dt
 
-        if frozen_delay <= 0:
+        if frozen_delay <= 0: #reset freeze status after freeze is done
             self.frozen = False
             frozen_delay = 10
 
@@ -30,17 +30,17 @@ class Player_Status:
         if not self.bombed:
             return
 
-        explosion = "AAAAAAAAAAAAAAAA*****"
+        explosion = "AAAAAAAAAAAAAAAA*****" #decide what shape the bomb creates
 
-        explosion_list = [random.choice(string.ascii_uppercase) if x == "A" else x for x in explosion]
+        explosion_list = [random.choice(string.ascii_uppercase) if x == "A" else x for x in explosion] #randomly choose which letters in a 5x5 radius will get bombed and what random letters to place there
         random.shuffle(explosion_list)
         explosion = "".join(explosion_list)
         explosions = [explosion[:3], explosion[3:8], explosion[8:13], explosion[13:18], explosion[18:]]
 
-        bomb_i = random.randint(0, board.width - 5)
+        bomb_i = random.randint(0, board.width - 5) #randomly chooses where to place the bomb
         bomb_j = random.randint(0, board.height - 5)
 
-        for j in range(3):
+        for j in range(3): #place bombed letters one by one
             if board.grid_access[bomb_i][bomb_j + j + 1] == "-" and explosions[0][j] != "*":
                 board.cells[bomb_i][bomb_j + j + 1].value = explosions[0][j]
 
@@ -52,12 +52,12 @@ class Player_Status:
                 if board.grid_access[bomb_i + i + 1][bomb_j + j] == "-" and explosions[i + 1][j] != "*":
                     board.cells[bomb_i + i + 1][bomb_j + j].value = explosions[i + 1][j]
 
-        self.bombed = False
+        self.bombed = False #reset bombed status after
 
     def check_free(self, width, height, grid_answers, board):
         if self.free:
             for p in range(self.free_num):
-                for x in range(100000):
+                for x in range(100000): #search board for empty/wrong cells to put free letters
                     a = random.randint(0, height - 1)
                     b = random.randint(0, width - 1)
 
@@ -99,7 +99,7 @@ class Player_Status:
     def temp_check(self, board, across_answers, across_numbering, current_time):
         grid_answers = ["".join(board.cells[fill['row']][fill['col'] + x].value for x in range(fill['len'])) for fill in across_numbering]
 
-        if self.time == 0 and across_answers == grid_answers:
+        if self.time == 0 and across_answers == grid_answers: #compare current board letters with the correct answers
             self.time = current_time
 
             return True

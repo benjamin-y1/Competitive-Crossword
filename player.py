@@ -126,7 +126,7 @@ class Board: #this is the object of a board
             for cells in range(self.width):
                 self.cells[lines][cells].draw(win, font, corner_font)
 
-    def op_draw(self, win, font, corner_font):
+    def op_draw(self, win, font, corner_font): #draw op board
         for lines in range(self.height):
             for cells in range(self.width):
                 self.cells[lines][cells].op_draw(win, font, corner_font)
@@ -138,7 +138,7 @@ class Board: #this is the object of a board
                     self.cells[i][j].colour = (255, 255, 255)
                     self.cells[i][j].draw(win, font, corner_font)
 
-    def change_click_value(self, x): #this manages the amount clicks
+    def change_click_value(self, x): #this manages the amount of clicks for changing directions
         for i in range(len(self.cells)):
             for j in range(len(self.cells[i])):
                if self.grid_access[i][j] == "-":
@@ -195,7 +195,7 @@ class Board: #this is the object of a board
                 if self.grid_access[i][j] != "-":
                     continue
 
-                temp = self.cells[i][j].check_if_highlighted(self, self.current_cell[0], self.current_cell[1]) #this is the cell that is being highlighted
+                temp = self.cells[i][j].check_if_highlighted(self, self.current_cell[0], self.current_cell[1]) #this is the cell that is being highlighted and returns if the direction should be changed
 
                 if temp == 2: #this will swap the direction of the typing if needed
                     if self.direction == "horizontal":
@@ -251,7 +251,7 @@ class Board: #this is the object of a board
         if self.direction == "vertical": #find the first cell in the currently selected fill
             zy = row
 
-            for z in range(100000):
+            for z in range(100000): #search cell by cell until it reaches the board's edge or a black square
                 if zy - z == 0:
                     y = zy - z
                     break
@@ -259,18 +259,7 @@ class Board: #this is the object of a board
                 if self.grid_access[zy - z - 1][x] == ".":
                     y = zy - z
                     break
-        elif shift:
-            zx = column
-
-            for z in range(100000):
-                if zx - z == 0:
-                    x = zx - z
-                    break
-
-                if self.grid_access[y][zx - z - 1] == ".":
-                    x = zx - z
-                    break
-        elif self.direction == "horizontal":
+        elif shift or self.direction == "horizontal":
             zx = column
 
             for z in range(100000):
@@ -290,7 +279,7 @@ class Board: #this is the object of a board
         flag = False
 
         for i in range(100000):
-            if shift:
+            if shift: #change direction if you're at the first/last clue, depends on whether shift is held or not
                 if x == 0:
                     if y == 0:
                         x = self.width - 1
@@ -321,7 +310,7 @@ class Board: #this is the object of a board
                 else:
                     x += 1
 
-            if self.direction == "horizontal" and [y, x] in self.locations[0]:
+            if self.direction == "horizontal" and [y, x] in self.locations[0]: #go to the next clue and its first empty cell. if no empty cells, go to the next clue and repeat
                 for z in range(self.width - x):
                     if self.grid_access[y][x + z] == ".":
                         break
@@ -375,11 +364,27 @@ class Board: #this is the object of a board
                         self.cells[row][column].highlight_line(win, font, corner_font)
                         self.highlight(win, font, corner_font, row - 1, column)
 
-        elif letter == "TAB" or letter == "RETURN":
-            self.press_tab(column, row, win, font, corner_font, False)
+        elif letter == "TAB" or letter == "RETURN": #press tab to go forward
+            empty_cells = 0
 
-        elif letter == "SHIFT TAB":
-            self.press_tab(column, row, win, font, corner_font, True)
+            for i in range(self.height):  #check for empty cells in the board
+                for j in range(self.width):
+                    if self.cells[i][j].value == "" and self.grid_access[i][j] == "-":
+                        empty_cells += 1
+
+            if empty_cells > 0: #only run tab function if there are empty cells
+                self.press_tab(column, row, win, font, corner_font, False)
+
+        elif letter == "SHIFT TAB": #press shift tab to go backwards
+            empty_cells = 0
+
+            for i in range(len(self.cells)):  # check for empty cells in the board
+                for j in range(len(self.cells[i])):
+                    if self.cells[i][j].value == "":
+                        empty_cells += 1
+
+            if empty_cells > 0:
+                self.press_tab(column, row, win, font, corner_font, True)
 
         elif letter == "SPACE": #not sure why the space keybind behaves the way it does, but we replicate it anyway
             x, y = self.find_current_clue(column, row, False)

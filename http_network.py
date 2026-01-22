@@ -2,7 +2,7 @@ import requests
 
 class Network:
     def __init__(self):
-        self.url = "http://10.174.161.200:9999"
+        self.url = "http://192.168.1.200:9999"
 
     def connect(self):
         r = requests.post(self.url + "/join", None)
