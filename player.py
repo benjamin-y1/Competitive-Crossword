@@ -150,7 +150,7 @@ class Board: #this is the object of a board
         self.current_cell = [row, column]
         self.cells[row][column].draw(win, font, corner_font)
 
-    def highlight_line_blue(self, row, column, win, font, corner_font):
+    def highlight_line_blue(self, row, column, win, font, corner_font): #this highlights the line that the player is currently on blue
         if self.direction == "horizontal":
             self.whiten(win, font, corner_font)
 
@@ -203,7 +203,7 @@ class Board: #this is the object of a board
                     else:
                         self.direction = "horizontal"
 
-                if temp:
+                if temp: #this highlights until it reaches a black square
                     if self.direction == "horizontal":
                         self.whiten(win, font, corner_font)
 
