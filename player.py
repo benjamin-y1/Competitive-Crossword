@@ -1,9 +1,9 @@
 import pygame
 
 #This is a basic cell, each object represents only the dimensions of the cells
-#and not the physical cell itself, this is a very important fact that alows the code to run
+#and not the physical cell itself, this is a very important fact that allows the code to run
 class Cell:
-    def __init__(self, value, colour, x, y, number): #the attributes of the cell represent all the informatoin required to draw the cell
+    def __init__(self, value, colour, x, y, number): #the attributes of the cell represent all the information required to draw the cell
         self.value = value #the value is the letter or the number within in the square of the cell
         self.colour = colour #the colour is the background colour, e.g. blue, yellow, white, black
         self.x = x #is the x coordinate of the top left corner

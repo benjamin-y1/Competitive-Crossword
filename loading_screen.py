@@ -28,7 +28,6 @@ def loading_screen(n, data):
     delay = 1
 
     text_counter = 0
-    print("created things blited screen")
 
     while run:
         dt = clock.tick(60) / 1000

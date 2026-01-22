@@ -32,14 +32,14 @@ game_lock = Lock()
 
 #This is the server each method is a different request
 class Handler(server.BaseHTTPRequestHandler):
-    def do_GET(self):
+    def do_GET(self): #simple get request for testing
         self.send_response(200)
         self.send_header("Content-type", "text/html")
         self.end_headers()
 
         self.wfile.write(bytes("<html><body><h1>HELLO WORLD!</h1></body></html>","utf-8"))
 
-    def do_POST(self):
+    def do_POST(self): #main post request split into different paths
         global current_player, timer, start_time, game_started_yet, p, grid_access, grid_numbers, answer_access, locations, clues, numbering, solution
         global across_answers, across_numbering
 

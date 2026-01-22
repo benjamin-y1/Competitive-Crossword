@@ -288,9 +288,9 @@ def main(data, player_id):
         current_s = int(current_time % 60)
 
         if current_time != last_time: #check if a time stage has been reached
-            if int(timer) == 3: #if so, set current time stage and number of free letters to be given
+            if int(timer) == 300: #if so, set current time stage and number of free letters to be given
                 my_status.stage = 1
-                my_status.free_num = 183
+                my_status.free_num = 15
                 my_status.free = True
             elif int(timer) == 480:
                 my_status.stage = 2
