@@ -106,7 +106,7 @@ class Player_Status:
 
         return False
 
-    def reset(self):
+    def reset(self): #resets after the game is done
         self.complete = False
         self.time = 0
         self.frozen = False

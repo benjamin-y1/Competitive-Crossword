@@ -36,7 +36,7 @@ def main_menu(n):
 
     win.blit(logo,(200, 0))
 
-    start = pygame.Surface((200, 50))
+    start = pygame.Surface((200, 50)) #this is a button
     start_rect = start.get_rect(center=(1000, 600))
 
     start_text = font.render("Start Game", True, (0, 0, 0))

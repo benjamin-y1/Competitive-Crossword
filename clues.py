@@ -15,7 +15,7 @@ class Clue:
         self.starty = self.height
         self.width = 200
 
-    def add_line_break(self):
+    def add_line_break(self): #finds out where to add line breaks
         width = self.width
         length = 0
 
@@ -24,22 +24,22 @@ class Clue:
         height = font.size(self.old_text)[1]
 
         while len(self.old_text) != 0:
-            if font.size(self.old_text)[0] < width:
+            if font.size(self.old_text)[0] < width: #if the length of the remaining text is smaller than the width than break
                 break
 
-            for x in range(100000):
+            for x in range(100000): #keeps adding a letter to the text until the length exceeds the width of the space
                 if width >= font.size(self.old_text[:length])[0]:
                     length += 1
 
                 else:
                     break
 
-            index = self.old_text.rfind(" ", 0, length)
+            index = self.old_text.rfind(" ", 0, length) #finds the last available space because we want to break at the spaces
 
             if index == -1:
                 break
 
-            self.new_text += self.old_text[:index] + "\n"
+            self.new_text += self.old_text[:index] + "\n" #adds a /n to that place
             self.old_text = self.old_text[index + 1:]
             self.height += height
             length  = 0
@@ -47,7 +47,7 @@ class Clue:
         self.new_text += self.old_text
         self.old_text = ""
 
-    def draw(self, win):
+    def draw(self, win): #draws the clues onto the screen with those line breaks
         try:
             self.add_line_break()
 
@@ -56,7 +56,7 @@ class Clue:
 
             y = 0
 
-            for line in self.new_text.split("\n"):
+            for line in self.new_text.split("\n"): #splits it based on the /n and then blits each line
                 text_surface = font.render(line, True, self.colour)
                 surface.blit(text_surface, (0, y))
                 y += text_surface.get_height()

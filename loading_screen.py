@@ -46,7 +46,7 @@ def loading_screen(n, data):
                 pygame.quit()
                 sys.exit()
 
-        if delay - dt <= 0:
+        if delay - dt <= 0: #adds a dot every second to add an animation
             if font.size(start_text[text_counter])[0] >= width:
                 text_counter += 1
                 start_text[text_counter] += " ."

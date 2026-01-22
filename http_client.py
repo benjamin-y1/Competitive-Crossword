@@ -271,8 +271,8 @@ def main(data, player_id):
 
         data = player | board_dict | my_status.load_to_dict()
 
-        received_data = n.get_state(data)
-        op_board.load_from_dict(received_data)
+        received_data = n.get_state(data) #n is an instance of the Network class
+        op_board.load_from_dict(received_data) #can't send python classes over json so the data for the boards is converted to a dict which is sendable over json
         my_status.load_from_dict_client(received_data)
 
         if received_data.get("opponent_time", 0) > 0: #receive information that player has lost
@@ -386,14 +386,13 @@ def main(data, player_id):
                         if ice_rect.collidepoint(event.pos) and my_status.freezes > 0 and freeze_delay == 10:
                             data = {"id" : player_id}
                             my_status.freezes -= 1
-
                             freeze_delay -= dt #initialize delay timer
 
                             n.ice_request(data)
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
-                    if my_status.time:
+                    if my_status.time: #resets everything to how it was before the game start to prepare for the next game.
                         win.fill((255, 255, 255))
                         my_status.reset()
                         n.end_game()

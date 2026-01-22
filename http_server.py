@@ -188,12 +188,12 @@ class Handler(server.BaseHTTPRequestHandler):
                 response_data = {"error": "Unknown path"}
 
             #Sends the responses
-            response = json.dumps(response_data).encode("utf-8")
+            response = json.dumps(response_data).encode("utf-8") #encypts the response and makes it into a json
             self.send_response(200)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", "application/json") #sends a header telling what type of content is going to be sent and the length of it
             self.send_header("Content-Length", str(len(response)))
-            self.end_headers()
-            self.wfile.write(response)
+            self.end_headers() #tells the end of the header
+            self.wfile.write(response) #sends the response
 
         except Exception as e:
             print("Server error:", e)
